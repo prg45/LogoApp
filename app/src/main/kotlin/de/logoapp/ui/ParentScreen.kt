@@ -71,8 +71,16 @@ sealed interface ParentPage {
     data class GameSettings(val game: GameModule) : ParentPage
     /** The word pairs; opened from [game]'s card or word list. */
     data class Pairs(val game: GameModule?, val back: ParentPage = Tabs) : ParentPage
-    /** Edit a word; [itemId] null adds a new one (offered for [forGame] if given). */
-    data class EditItem(val itemId: String?, val forGame: GameModule? = null, val back: ParentPage = Tabs) : ParentPage
+    /** Edit a word; [itemId] null adds a new one (offered for [forGame] or the board [forBoard] if given). */
+    data class EditItem(
+        val itemId: String?,
+        val forGame: GameModule? = null,
+        val back: ParentPage = Tabs,
+        val forBoard: String? = null,
+    ) : ParentPage
+    /** The boards of a game such as „Bildertafel“. */
+    data class Boards(val game: GameModule) : ParentPage
+    data class EditBoard(val game: GameModule, val boardId: String) : ParentPage
 }
 
 enum class ParentTab(val title: String) { GENERAL("Allgemein"), GAMES("Spiele"), PICTURES("Bilder & Wörter"), PROGRESS("Fortschritt") }
@@ -95,7 +103,13 @@ fun ParentScreen(app: AppViewModel, initialTab: ParentTab = ParentTab.GENERAL, i
             val items = remember(pack, settings) { app.selectionFor(p.game, pack).map(pack::item) }
             p.game.ParentSettings(items, app.content)
         }
-        is ParentPage.EditItem -> ItemEditor(app, p.itemId, p.forGame, onDone = { page = p.back })
+        is ParentPage.EditItem -> ItemEditor(app, p.itemId, p.forGame, onDone = { page = p.back }, forBoard = p.forBoard)
+        is ParentPage.Boards -> BoardsPage(app, p.game, onBack = { page = ParentPage.Tabs }, onEdit = {
+            page = ParentPage.EditBoard(p.game, it)
+        })
+        is ParentPage.EditBoard -> BoardEditor(app, p.game, p.boardId, onBack = { page = ParentPage.Boards(p.game) }, onAddItem = {
+            page = ParentPage.EditItem(null, back = p, forBoard = p.boardId)
+        })
         ParentPage.Tabs -> Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 24.dp),
@@ -119,6 +133,7 @@ fun ParentScreen(app: AppViewModel, initialTab: ParentTab = ParentTab.GENERAL, i
                             onWordList = { page = ParentPage.WordList(it) },
                             onSettings = { page = ParentPage.GameSettings(it) },
                             onPairs = { page = ParentPage.Pairs(it) },
+                            onBoards = { page = ParentPage.Boards(it) },
                         )
                     }
                     ParentTab.PICTURES -> PicturesTab(app, onEdit = { page = ParentPage.EditItem(it) })

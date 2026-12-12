@@ -12,6 +12,7 @@ import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.Practice
 import de.logoapp.core.progress.PracticeStats
 import de.logoapp.core.game.SessionResult
+import de.logoapp.core.model.Board
 import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.WordSet
 import de.logoapp.core.progress.ProgressStore
@@ -75,9 +76,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return ids.filter { it in known }
     }
 
+    /**
+     * The boards of [game] (see [GameModule.usesBoards]): as the adult arranged them, else the
+     * bundled ones. A word list arranged before boards existed becomes the first board.
+     */
+    fun boardsFor(game: GameModule, pack: ContentPack = content.pack): List<Board> {
+        val s = settings.settings.value
+        s.boards?.let { return it }
+        val earlier = s.lists[game.id]?.let { Board("tafel-meine", "Meine Bildertafel", items = it) }
+        return listOfNotNull(earlier) + Board.defaults(pack, game.id)
+    }
+
+    /** The boards a session of [game] shows: only existing pictures, no empty boards. */
+    fun playableBoards(game: GameModule, pack: ContentPack = content.pack): List<Board> =
+        boardsFor(game, pack).map { it.within(pack) }.filter { it.items.isNotEmpty() }
+
+    fun setBoards(boards: List<Board>) = settings.setBoards(boards)
+
+    /** A new, empty board with a name nobody uses yet. */
+    fun newBoard(game: GameModule): Board {
+        val names = boardsFor(game).map { it.name }.toSet()
+        val name = generateSequence(1) { it + 1 }.map { if (it == 1) "Neue Bildertafel" else "Neue Bildertafel $it" }
+            .first { it !in names }
+        return Board("tafel-" + java.util.UUID.randomUUID().toString().take(8), name)
+    }
+
     /** The word list a session of [game] plays with; null if the list is empty. */
     fun wordSetFor(game: GameModule): WordSet? {
         val pack = content.pack
+        if (game.usesBoards) {
+            val items = playableBoards(game, pack).flatMap { it.items }.distinct().ifEmpty { return null }
+            return WordSet("tafeln-${game.id}", game.title, items = items, games = listOf(game.id))
+        }
         val ids = selectionFor(game, pack).ifEmpty { return null }
         return when (game.chooses) {
             ChoiceKind.ITEMS -> WordSet("auswahl-${game.id}", "Eigene Auswahl", items = ids, games = listOf(game.id))
@@ -108,7 +138,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         speaker.rate = settings.settings.value.speechRate
         sessionStartedAt = System.currentTimeMillis()
         val s = settings.settings.value
-        val session = GameSession(services, set, s.roundsPerGame, s.judging, practiceFor(game))
+        val boards = if (game.usesBoards) playableBoards(game) else emptyList()
+        val session = GameSession(services, set, s.roundsPerGame, s.judging, practiceFor(game), boards)
         _screen.value = Screen.Playing(game, session, owner)
         previous?.clear()
     }

@@ -66,6 +66,7 @@ internal fun GamesTab(
     onWordList: (GameModule) -> Unit,
     onSettings: (GameModule) -> Unit,
     onPairs: (GameModule) -> Unit = {},
+    onBoards: (GameModule) -> Unit = {},
 ) {
     val settings by app.settings.settings.collectAsStateWithLifecycle()
     val pack by app.content.packs.collectAsStateWithLifecycle()
@@ -81,7 +82,9 @@ internal fun GamesTab(
     )
     ordered.forEachIndexed { index, game ->
         val visible = game.id !in settings.hiddenGames
-        val count = remember(pack, settings) { app.selectionFor(game, pack).size }
+        val count = remember(pack, settings) {
+            if (game.usesBoards) app.playableBoards(game, pack).size else app.selectionFor(game, pack).size
+        }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -103,14 +106,22 @@ internal fun GamesTab(
                 }
                 Text(game.description, style = MaterialTheme.typography.bodyMedium)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    val unit = if (game.chooses == ChoiceKind.PAIRS) "Wortpaare" else "Wörter"
+                    val unit = when {
+                        game.usesBoards -> if (count == 1) "Bildertafel" else "Bildertafeln"
+                        game.chooses == ChoiceKind.PAIRS -> "Wortpaare"
+                        else -> "Wörter"
+                    }
                     Text(
                         if (count == 0) "Keine $unit ausgewählt – das Spiel erscheint nicht auf dem Startbildschirm."
                         else "$count $unit ausgewählt",
                         color = if (count == 0) LogoColors.Retry else LogoColors.Text,
                         modifier = Modifier.weight(1f),
                     )
-                    Button(onClick = { onWordList(game) }) { Text("$unit auswählen") }
+                    if (game.usesBoards) {
+                        Button(onClick = { onBoards(game) }) { Text("Bildertafeln bearbeiten") }
+                    } else {
+                        Button(onClick = { onWordList(game) }) { Text("$unit auswählen") }
+                    }
                     if (game.hasParentSettings) OutlinedButton(onClick = { onSettings(game) }) { Text(game.parentSettingsTitle) }
                     if (game.usesPairs) OutlinedButton(onClick = { onPairs(game) }) { Text("Wortpaare bearbeiten") }
                 }

@@ -5,7 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import de.logoapp.core.content.ContentRepository
 import de.logoapp.core.model.Article
 import de.logoapp.core.model.ItemEdit
+import de.logoapp.game.bilderkino.BilderKinoGame
 import de.logoapp.game.bildertafel.BildertafelGame
+import de.logoapp.core.model.Board
 import de.logoapp.game.hoergenau.HoerGenauGame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,16 +58,16 @@ class CustomContentTest {
     @Test
     fun everyGameHasItsOwnListAndDeletedWordsDisappearFromIt() {
         val app = AppViewModel(context)
-        val default = app.selectionFor(BildertafelGame)
-        assertTrue("the picture board starts with everyday words", "trinken" in default)
+        val default = app.selectionFor(BilderKinoGame)
+        assertTrue("the picture cinema starts with animals", "katze" in default)
 
         val id = app.content.add("Kita", Article.DIE, listOf("Ki", "ta"), app.content.savePhoto(photo()))
-        app.settings.setList(BildertafelGame.id, listOf("ja", "nein", id))
-        assertEquals(listOf("ja", "nein", id), app.selectionFor(BildertafelGame))
-        assertEquals(listOf("ja", "nein", id), app.wordSetFor(BildertafelGame)!!.items)
+        app.settings.setList(BilderKinoGame.id, listOf("ja", "nein", id))
+        assertEquals(listOf("ja", "nein", id), app.selectionFor(BilderKinoGame))
+        assertEquals(listOf("ja", "nein", id), app.wordSetFor(BilderKinoGame)!!.items)
 
         app.content.delete(id)
-        assertEquals(listOf("ja", "nein"), app.selectionFor(BildertafelGame))
+        assertEquals(listOf("ja", "nein"), app.selectionFor(BilderKinoGame))
 
         // Pair games pick minimal pairs; their session list contains both words of each pair.
         app.settings.setList(HoerGenauGame.id, listOf("kanne-tanne"))
@@ -89,5 +91,34 @@ class CustomContentTest {
         // A game without words is not offered.
         app.settings.setList("bilder-kino", emptyList())
         assertFalse(app.homeGames().any { it.id == "bilder-kino" })
+    }
+
+    @Test
+    fun picturesBoards() {
+        val app = AppViewModel(context)
+        assertEquals(
+            listOf("Alltag", "Tiere", "Essen und Trinken", "Spielsachen", "Fahrzeuge"),
+            app.boardsFor(BildertafelGame).map { it.name },
+        )
+        assertEquals("kuscheln", app.boardsFor(BildertafelGame).first().icon)
+
+        // A word list arranged before boards existed is kept as the first board.
+        app.settings.setList(BildertafelGame.id, listOf("ja", "nein"))
+        val boards = app.boardsFor(BildertafelGame)
+        assertEquals("Meine Bildertafel", boards.first().name)
+        assertEquals(listOf("ja", "nein"), boards.first().items)
+
+        // Own boards are stored; deleted words disappear from them; empty boards are not played.
+        val id = app.content.add("Oma", null, listOf("O", "ma"), app.content.savePhoto(photo()))
+        app.setBoards(listOf(Board("b1", "Leute", icon = id, items = listOf(id, "ja")), Board("b2", "Leer")))
+        assertEquals(listOf("Leute", "Leer"), AppViewModel(context).boardsFor(BildertafelGame).map { it.name })
+        app.content.delete(id)
+        val playable = app.playableBoards(BildertafelGame)
+        assertEquals(listOf(Board("b1", "Leute", icon = null, items = listOf("ja"))), playable)
+        assertEquals("the first picture stands in for a deleted icon", "ja", playable.single().iconItem(app.content.pack)!!.id)
+
+        // Without any picture on any board, the game is not offered.
+        app.setBoards(listOf(Board("b2", "Leer")))
+        assertFalse(app.homeGames().any { it.id == BildertafelGame.id })
     }
 }

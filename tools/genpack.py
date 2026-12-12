@@ -40,6 +40,15 @@ schildkroete|Schildkröte|die|Schild-krö-te|tiere|sch:initial
 pinguin|Pinguin|der|Pin-gu-in|tiere|
 schmetterling|Schmetterling|der|Schmet-ter-ling|tiere|sch:initial
 spinne|Spinne|die|Spin-ne|tiere|sch:initial
+buch|Buch|das|Buch|spielzeug|
+puzzle|Puzzle|das|Puz-zle|spielzeug|
+buntstift|Buntstift|der|Bunt-stift|spielzeug|sch:medial
+seifenblasen|Seifenblasen|die|Sei-fen-bla-sen|spielzeug|
+drachen|Drachen|der|Dra-chen|spielzeug|
+roller|Roller|der|Rol-ler|spielzeug|
+teddy|Teddy|der|Ted-dy|spielzeug|
+trommel|Trommel|die|Trom-mel|spielzeug|
+wuerfel|Würfel|der|Wür-fel|spielzeug|
 trinken|Trinken|-|Trin-ken|alltag|
 essen|Essen|-|Es-sen|alltag|
 toilette|Toilette|die|Toi-let-te|alltag|
@@ -88,10 +97,12 @@ sets = [
   {"id": "benennen-alle", "title": "Alle Wörter", "items": ids(words), "games": ["was-ist-das"]},
   {"id": "benennen-tiere", "title": "Tiere", "items": [i["id"] for i in items if i["category"] == "tiere"], "games": ["was-ist-das"]},
   {"id": "benennen-k-t", "title": "Wörter mit k und t am Anfang", "items": snd(["k", "t"], "initial"), "games": ["was-ist-das"]},
-  {"id": "tafel-alltag", "title": "Alltag: Wünsche und Gefühle", "items": of("alltag"), "games": ["bildertafel"]},
-  {"id": "kino-tiere", "title": "Tiere", "items": KINO_TIERE, "games": TAFEL},
-  {"id": "tafel-essen", "title": "Essen und Trinken", "items": ["trinken"] + of("essen"), "games": TAFEL},
-  {"id": "tafel-fahrzeuge", "title": "Fahrzeuge", "items": of("fahrzeuge"), "games": TAFEL},
+  # Sets with an icon are also the bundled boards of „Bildertafel“, in this order.
+  {"id": "tafel-alltag", "title": "Alltag", "icon": "kuscheln", "items": of("alltag"), "games": ["bildertafel"]},
+  {"id": "kino-tiere", "title": "Tiere", "icon": "katze", "items": KINO_TIERE, "games": TAFEL},
+  {"id": "tafel-essen", "title": "Essen und Trinken", "icon": "apfel", "items": ["trinken"] + of("essen"), "games": TAFEL},
+  {"id": "tafel-spielsachen", "title": "Spielsachen", "icon": "ball", "items": ["ball", "auto", "teddy"] + [i for i in of("spielzeug") if i != "teddy"], "games": TAFEL},
+  {"id": "tafel-fahrzeuge", "title": "Fahrzeuge", "icon": "auto", "items": of("fahrzeuge"), "games": TAFEL},
   {"id": "tafel-alle", "title": "Alle Wörter", "items": ids(items), "games": TAFEL},
   {"id": "benennen-sch", "title": "Wörter mit sch", "items": snd(["sch"], None), "games": ["was-ist-das"]},
 ]

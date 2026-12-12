@@ -2,6 +2,9 @@ package de.logoapp
 
 import android.content.Context
 import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.model.Board
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +27,8 @@ data class AppSettings(
     val showLabels: Boolean = true,
     /** The parent area says „du“ (true) or „Sie“ (false). */
     val informal: Boolean = true,
+    /** The boards of „Bildertafel“; null until the adult changes them (then the bundled ones apply). */
+    val boards: List<Board>? = null,
 ) {
     /** The games to show on the start screen, in order. */
     fun <G> arrange(games: List<G>, id: (G) -> String): List<G> {
@@ -57,6 +62,9 @@ class SettingsStore(context: Context) {
         hiddenGames = split(prefs.getString(KEY_HIDDEN, "") ?: "").toSet(),
         showLabels = prefs.getBoolean(KEY_LABELS, true),
         informal = prefs.getBoolean(KEY_INFORMAL, true),
+        boards = prefs.getString(KEY_BOARDS, null)?.let { text ->
+            runCatching { json.decodeFromString(ListSerializer(Board.serializer()), text) }.getOrNull()
+        },
     )
 
     private fun split(text: String) = text.split(',').filter { it.isNotBlank() }
@@ -66,6 +74,9 @@ class SettingsStore(context: Context) {
     fun setJudging(mode: JudgingMode) = update { prefs.edit().putString(KEY_JUDGING, mode.name).apply() }
     fun setPracticeHardWords(on: Boolean) = update { prefs.edit().putBoolean(KEY_PRACTICE_HARD, on).apply() }
     fun setShowLabels(on: Boolean) = update { prefs.edit().putBoolean(KEY_LABELS, on).apply() }
+    fun setBoards(boards: List<Board>) =
+        update { prefs.edit().putString(KEY_BOARDS, json.encodeToString(ListSerializer(Board.serializer()), boards)).apply() }
+
     fun setInformal(on: Boolean) = update { prefs.edit().putBoolean(KEY_INFORMAL, on).apply() }
     fun setWordSet(gameId: String, setId: String) =
         update { prefs.edit().putString(PREFIX_SET + gameId, setId).apply() }
@@ -96,5 +107,7 @@ class SettingsStore(context: Context) {
         const val KEY_HIDDEN = "hidden_games"
         const val KEY_LABELS = "show_labels"
         const val KEY_INFORMAL = "informal"
+        const val KEY_BOARDS = "boards"
+        val json = Json { ignoreUnknownKeys = true }
     }
 }

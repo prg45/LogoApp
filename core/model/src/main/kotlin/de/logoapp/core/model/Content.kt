@@ -78,6 +78,8 @@ data class WordSet(
     val pairs: List<String> = emptyList(),
     /** Ids of the games this set is meant for; empty means every game that can use it. */
     val games: List<String> = emptyList(),
+    /** Item whose picture stands for the set; sets with an icon are the bundled picture boards. */
+    val icon: String? = null,
 ) {
     fun isFor(gameId: String): Boolean = games.isEmpty() || gameId in games
 }

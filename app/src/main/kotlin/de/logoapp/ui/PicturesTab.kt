@@ -137,7 +137,7 @@ internal fun PicturesTab(app: AppViewModel, onEdit: (String?) -> Unit) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ItemEditor(app: AppViewModel, itemId: String?, forGame: GameModule?, onDone: () -> Unit) {
+internal fun ItemEditor(app: AppViewModel, itemId: String?, forGame: GameModule?, onDone: () -> Unit, forBoard: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pack = app.content.pack
@@ -153,10 +153,21 @@ internal fun ItemEditor(app: AppViewModel, itemId: String?, forGame: GameModule?
     var cropping by remember { mutableStateOf<Bitmap?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
-    val itemGames = GameRegistry.games.filter { it.chooses == ChoiceKind.ITEMS }
+    // Where a new word goes: games with one word list, and each board of games with boards.
+    val itemGames = GameRegistry.games.filter { it.chooses == ChoiceKind.ITEMS && !it.usesBoards }
+    val boardChoices = remember {
+        GameRegistry.games.filter { it.usesBoards }.flatMap { game ->
+            app.boardsFor(game).map { board -> (BOARD_CHOICE + board.id) to "${game.title}: ${board.name}" }
+        }
+    }
+    val choices = itemGames.map { it.id to it.title } + boardChoices
     var useIn by remember {
         mutableStateOf(
-            if (forGame != null) setOf(forGame.id) else itemGames.filter { it.freePlay }.map { it.id }.toSet(),
+            when {
+                forBoard != null -> setOf(BOARD_CHOICE + forBoard)
+                forGame != null -> setOf(forGame.id)
+                else -> itemGames.filter { it.freePlay }.map { it.id }.toSet()
+            },
         )
     }
 
@@ -252,14 +263,14 @@ internal fun ItemEditor(app: AppViewModel, itemId: String?, forGame: GameModule?
                 }
                 if (itemId == null) {
                     Text("Verwenden in", style = MaterialTheme.typography.labelLarge)
-                    for (game in itemGames) {
-                        val on = game.id in useIn
+                    for ((key, label) in choices) {
+                        val on = key in useIn
                         Row(
-                            Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { useIn = if (it) useIn + game.id else useIn - game.id },
+                            Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox) { useIn = if (it) useIn + key else useIn - key },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(checked = on, onCheckedChange = null)
-                            Text(game.title, Modifier.padding(start = 8.dp))
+                            Text(label, Modifier.padding(start = 8.dp))
                         }
                     }
                 }
@@ -314,6 +325,12 @@ private fun save(
             val id = content.add(word, article, syllables, newImage ?: return)
             for (game in GameRegistry.games.filter { it.id in useIn }) {
                 app.settings.setList(game.id, app.selectionFor(game) + id)
+            }
+            for (game in GameRegistry.games.filter { it.usesBoards }) {
+                val boards = app.boardsFor(game)
+                if (boards.any { BOARD_CHOICE + it.id in useIn }) {
+                    app.setBoards(boards.map { if (BOARD_CHOICE + it.id in useIn) it.copy(items = it.items + id) else it })
+                }
             }
         }
         bundled -> {
@@ -399,3 +416,6 @@ private fun PhotoCropper(source: Bitmap, onCancel: () -> Unit, onDone: (Bitmap) 
         }
     }
 }
+
+/** Prefix of a board in the editor's „Verwenden in“ choices. */
+private const val BOARD_CHOICE = "board:"

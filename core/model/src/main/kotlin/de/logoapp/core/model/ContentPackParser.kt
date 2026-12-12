@@ -49,6 +49,7 @@ object ContentPackParser {
                 .forEach { problems += "Word set '${set.id}': unknown item '$it'" }
             set.pairs.filter { it !in knownPairs }
                 .forEach { problems += "Word set '${set.id}': unknown pair '$it'" }
+            set.icon?.let { if (it !in known) problems += "Word set '${set.id}': unknown icon item '$it'" }
         }
         return problems
     }

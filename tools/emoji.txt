@@ -58,3 +58,12 @@ hilfe 1f64b-1f3fc
 aua 1f915
 kuscheln 1f917
 draussen 1f333
+buch 1f4d6
+puzzle 1f9e9
+buntstift 1f58d
+seifenblasen 1fae7
+drachen 1fa81
+roller 1f6f4
+teddy 1f9f8
+trommel 1f941
+wuerfel 1f3b2

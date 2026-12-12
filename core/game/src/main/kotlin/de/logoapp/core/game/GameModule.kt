@@ -3,6 +3,7 @@ package de.logoapp.core.game
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import de.logoapp.core.content.ContentRepository
+import de.logoapp.core.model.Board
 import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.Item
 import de.logoapp.core.model.WordSet
@@ -45,6 +46,12 @@ interface GameModule {
 
     /** Whether the game uses the word pairs (Kanne – Tanne), so the parent area offers to edit them. */
     val usesPairs: Boolean get() = chooses == ChoiceKind.PAIRS
+
+    /**
+     * Whether the adult sets up several named picture boards for this game (see [Board])
+     * instead of one word list.
+     */
+    val usesBoards: Boolean get() = false
 
     /** Whether this game can play with [item] at all. */
     fun canUse(item: Item): Boolean = true
@@ -92,6 +99,8 @@ class GameSession(
     val judging: JudgingMode = JudgingMode.AUTOMATIC,
     /** What the child found hard before; used to choose the words (see [PracticePlanner]). */
     val practice: Practice = Practice.NONE,
+    /** The picture boards, for games with [GameModule.usesBoards]. */
+    val boards: List<Board> = emptyList(),
 ) {
     val content: ContentRepository get() = services.content
     val speaker: Speaker get() = services.speaker

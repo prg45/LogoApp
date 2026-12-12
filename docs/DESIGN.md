@@ -332,6 +332,18 @@ teapot) and can be replaced by better illustrations later.
       download videos; it would need an unofficial extractor (e.g. NewPipe Extractor, GPL-3.0),
       breaks YouTube's terms of service, and YouTube regularly changes its site to stop such
       tools. For offline use, a video file on the tablet can be chosen instead.
+  - v0.7: „Bildertafel“ has several boards (`Board` in `:core:model`, stored in the settings;
+    games opt in with `GameModule.usesBoards`):
+    - The child first sees the boards as pictures (each with its own icon and name), taps
+      one (the app says its name) and gets its pictures. A button with four small tiles,
+      or the back gesture, leads back to the boards. With only one board, it opens directly.
+    - Parent area › Spiele › „Bildertafeln bearbeiten“: add, rename, reorder and delete boards;
+      per board choose the picture standing for it (any picture, own photos included) and
+      its pictures (tap; hold and drag to order). New words can go straight onto a board.
+    - Bundled boards (word sets with an `icon` in the content pack): Alltag, Tiere, Essen und
+      Trinken, Spielsachen, Fahrzeuge. A Bildertafel word list arranged before becomes the first
+      board „Meine Bildertafel“. New toy words: Buch, Puzzle, Buntstift, Seifenblasen, Drachen,
+      Roller, Teddy, Trommel, Würfel.
   - Word choice from progress (`PracticePlanner` in `:core:game`, difficulty in
     `:core:progress`; switch „Schwierige Wörter öfter üben“ in the parent area, on by default):
     - Per game, each word's last four rounds score 0 (first try), 0.5 (solved later) or

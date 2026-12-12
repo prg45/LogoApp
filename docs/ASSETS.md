@@ -9,6 +9,7 @@ The **pictures** come from third parties and keep their own licences:
 | `core/ui/src/main/res/drawable-nodpi/emoji_*.png` | Twemoji (as above) | CC BY 4.0 |
 | `app/src/main/res/drawable-nodpi/ic_launcher_foreground_image.png` | Twemoji (as above) | CC BY 4.0 |
 | `docs/art/nase.svg` (source of `nase.png`, see below) | drawn for this project | CC BY 4.0 |
+| `core/ui/src/main/res/drawable/icon_boards.xml` (four tiles: „all picture boards“) | drawn for this project | CC BY 4.0 |
 | German speech model `vosk-model-small-de-0.15` (downloaded at build time, not stored in the repository; ends up in the APK's assets) | [Vosk / Alpha Cephei](https://alphacephei.com/vosk/models) | Apache 2.0 (its `COPYING` file is included in the APK) |
 
 Changes: the SVG originals were rendered to PNG (384 × 384 px, transparent background).

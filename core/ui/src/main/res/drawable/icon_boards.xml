@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Four picture tiles in a grid: „all picture boards“ (drawn for this project). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="36" android:viewportHeight="36">
+    <path android:fillColor="#E8A33D" android:pathData="M4,6h11a2,2 0,0 1,2 2v8a2,2 0,0 1,-2 2h-11a2,2 0,0 1,-2 -2v-8a2,2 0,0 1,2 -2z"/>
+    <path android:fillColor="#5DADEC" android:pathData="M21,6h11a2,2 0,0 1,2 2v8a2,2 0,0 1,-2 2h-11a2,2 0,0 1,-2 -2v-8a2,2 0,0 1,2 -2z"/>
+    <path android:fillColor="#77B255" android:pathData="M4,20h11a2,2 0,0 1,2 2v8a2,2 0,0 1,-2 2h-11a2,2 0,0 1,-2 -2v-8a2,2 0,0 1,2 -2z"/>
+    <path android:fillColor="#DD2E44" android:pathData="M21,20h11a2,2 0,0 1,2 2v8a2,2 0,0 1,-2 2h-11a2,2 0,0 1,-2 -2v-8a2,2 0,0 1,2 -2z"/>
+</vector>

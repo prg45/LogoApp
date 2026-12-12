@@ -593,6 +593,112 @@
       ]
     },
     {
+      "id": "buch",
+      "word": "Buch",
+      "syllables": [
+        "Buch"
+      ],
+      "image": "images/buch.png",
+      "category": "spielzeug",
+      "article": "das"
+    },
+    {
+      "id": "puzzle",
+      "word": "Puzzle",
+      "syllables": [
+        "Puz",
+        "zle"
+      ],
+      "image": "images/puzzle.png",
+      "category": "spielzeug",
+      "article": "das"
+    },
+    {
+      "id": "buntstift",
+      "word": "Buntstift",
+      "syllables": [
+        "Bunt",
+        "stift"
+      ],
+      "image": "images/buntstift.png",
+      "category": "spielzeug",
+      "article": "der",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "medial"
+        }
+      ]
+    },
+    {
+      "id": "seifenblasen",
+      "word": "Seifenblasen",
+      "syllables": [
+        "Sei",
+        "fen",
+        "bla",
+        "sen"
+      ],
+      "image": "images/seifenblasen.png",
+      "category": "spielzeug",
+      "article": "die"
+    },
+    {
+      "id": "drachen",
+      "word": "Drachen",
+      "syllables": [
+        "Dra",
+        "chen"
+      ],
+      "image": "images/drachen.png",
+      "category": "spielzeug",
+      "article": "der"
+    },
+    {
+      "id": "roller",
+      "word": "Roller",
+      "syllables": [
+        "Rol",
+        "ler"
+      ],
+      "image": "images/roller.png",
+      "category": "spielzeug",
+      "article": "der"
+    },
+    {
+      "id": "teddy",
+      "word": "Teddy",
+      "syllables": [
+        "Ted",
+        "dy"
+      ],
+      "image": "images/teddy.png",
+      "category": "spielzeug",
+      "article": "der"
+    },
+    {
+      "id": "trommel",
+      "word": "Trommel",
+      "syllables": [
+        "Trom",
+        "mel"
+      ],
+      "image": "images/trommel.png",
+      "category": "spielzeug",
+      "article": "die"
+    },
+    {
+      "id": "wuerfel",
+      "word": "Würfel",
+      "syllables": [
+        "Wür",
+        "fel"
+      ],
+      "image": "images/wuerfel.png",
+      "category": "spielzeug",
+      "article": "der"
+    },
+    {
       "id": "trinken",
       "word": "Trinken",
       "syllables": [
@@ -864,7 +970,15 @@
         "schildkroete",
         "pinguin",
         "schmetterling",
-        "spinne"
+        "spinne",
+        "buch",
+        "puzzle",
+        "buntstift",
+        "drachen",
+        "roller",
+        "teddy",
+        "trommel",
+        "wuerfel"
       ],
       "games": [
         "silben-trommel"
@@ -900,7 +1014,15 @@
         "sonne",
         "tiger",
         "schnecke",
-        "spinne"
+        "spinne",
+        "buch",
+        "puzzle",
+        "buntstift",
+        "drachen",
+        "roller",
+        "teddy",
+        "trommel",
+        "wuerfel"
       ],
       "games": [
         "silben-trommel"
@@ -948,7 +1070,16 @@
         "schildkroete",
         "pinguin",
         "schmetterling",
-        "spinne"
+        "spinne",
+        "buch",
+        "puzzle",
+        "buntstift",
+        "seifenblasen",
+        "drachen",
+        "roller",
+        "teddy",
+        "trommel",
+        "wuerfel"
       ],
       "games": [
         "was-ist-das"
@@ -998,7 +1129,8 @@
     },
     {
       "id": "tafel-alltag",
-      "title": "Alltag: Wünsche und Gefühle",
+      "title": "Alltag",
+      "icon": "kuscheln",
       "items": [
         "trinken",
         "essen",
@@ -1021,6 +1153,7 @@
     {
       "id": "kino-tiere",
       "title": "Tiere",
+      "icon": "katze",
       "items": [
         "katze",
         "hund",
@@ -1046,6 +1179,7 @@
     {
       "id": "tafel-essen",
       "title": "Essen und Trinken",
+      "icon": "apfel",
       "items": [
         "trinken",
         "nuss",
@@ -1061,8 +1195,31 @@
       ]
     },
     {
+      "id": "tafel-spielsachen",
+      "title": "Spielsachen",
+      "icon": "ball",
+      "items": [
+        "ball",
+        "auto",
+        "teddy",
+        "buch",
+        "puzzle",
+        "buntstift",
+        "seifenblasen",
+        "drachen",
+        "roller",
+        "trommel",
+        "wuerfel"
+      ],
+      "games": [
+        "bildertafel",
+        "bilder-kino"
+      ]
+    },
+    {
       "id": "tafel-fahrzeuge",
       "title": "Fahrzeuge",
+      "icon": "auto",
       "items": [
         "bus",
         "auto",
@@ -1116,6 +1273,15 @@
         "pinguin",
         "schmetterling",
         "spinne",
+        "buch",
+        "puzzle",
+        "buntstift",
+        "seifenblasen",
+        "drachen",
+        "roller",
+        "teddy",
+        "trommel",
+        "wuerfel",
         "trinken",
         "essen",
         "toilette",
@@ -1146,7 +1312,8 @@
         "hubschrauber",
         "schildkroete",
         "schmetterling",
-        "spinne"
+        "spinne",
+        "buntstift"
       ],
       "games": [
         "was-ist-das"

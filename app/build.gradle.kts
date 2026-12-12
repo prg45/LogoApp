@@ -15,7 +15,7 @@ android {
         targetSdk = 36
         // Every CI build gets a higher version code, so Android installs it as an update.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "0.6.0"
+        versionName = "0.7.0"
 
         // Current tablets use 64-bit ARM processors; leaving out x86 and 32-bit ARM keeps the
         // APK about 30 MB smaller.

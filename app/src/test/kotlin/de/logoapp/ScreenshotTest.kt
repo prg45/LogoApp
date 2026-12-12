@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -111,7 +112,7 @@ class ScreenshotTest {
     @Test
     fun parentsWordList() {
         val app = AppViewModel(context)
-        shot("parents-wordlist") { ParentScreen(app, initialPage = ParentPage.WordList(BildertafelGame)) }
+        shot("parents-wordlist") { ParentScreen(app, initialPage = ParentPage.WordList(BilderKinoGame)) }
     }
 
     @Test
@@ -125,8 +126,8 @@ class ScreenshotTest {
     @Test
     fun wordListOrderByDragging() {
         val app = AppViewModel(context)
-        app.settings.setList(BildertafelGame.id, listOf("ja", "nein", "mehr"))
-        compose.setContent { LogoTheme { ParentScreen(app, initialPage = ParentPage.WordList(BildertafelGame)) } }
+        app.settings.setList(BilderKinoGame.id, listOf("ja", "nein", "mehr"))
+        compose.setContent { LogoTheme { ParentScreen(app, initialPage = ParentPage.WordList(BilderKinoGame)) } }
         compose.waitForIdle()
         fun center(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.center
         val from = center("Ja")
@@ -138,12 +139,12 @@ class ScreenshotTest {
         }
         compose.onRoot().performTouchInput { up() }
         compose.waitForIdle()
-        assertEquals(listOf("nein", "mehr", "ja"), app.selectionFor(BildertafelGame))
+        assertEquals(listOf("nein", "mehr", "ja"), app.selectionFor(BilderKinoGame))
 
         // A tap still switches a picture off.
         compose.onNodeWithText("Nein").performClick()
         compose.waitForIdle()
-        assertEquals(listOf("mehr", "ja"), app.selectionFor(BildertafelGame))
+        assertEquals(listOf("mehr", "ja"), app.selectionFor(BilderKinoGame))
     }
 
     @Test
@@ -194,6 +195,32 @@ class ScreenshotTest {
 
     @Test
     fun bildertafel() = play(BildertafelGame)
+
+    /** „Bildertafel“ with its boards: first the overview, then a board. */
+    @Test
+    fun bildertafelBoards() {
+        val app = AppViewModel(context)
+        val set = app.wordSetFor(BildertafelGame)!!
+        val session = GameSession(GameServices(app.content, SilentSpeaker()), set, rounds = 6, boards = app.playableBoards(BildertafelGame))
+        shot("bildertafel-boards") { BildertafelGame.Play(session, onFinish = {}, onQuit = {}) }
+        compose.onNodeWithText("Spielsachen").performClick()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Seifenblasen").assertExists()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/bildertafel-spielsachen.png")
+        compose.onNodeWithContentDescription("Alle Bildertafeln").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Fahrzeuge").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1400dp-port-xhdpi")
+    fun parentsBoards() = shot("parents-boards") { ParentScreen(AppViewModel(context), initialPage = ParentPage.Boards(BildertafelGame)) }
+
+    @Test
+    fun parentsBoardEditor() = shot("parents-board") {
+        ParentScreen(AppViewModel(context), initialPage = ParentPage.EditBoard(BildertafelGame, "tafel-spielsachen"))
+    }
 
     /** With „Wörter unter den Bildern zeigen“ off, the start screen and the board show pictures only. */
     @Test

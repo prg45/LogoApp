@@ -45,9 +45,18 @@ import de.logoapp.core.ui.LogoColors
 import de.logoapp.core.ui.R
 import kotlin.math.ceil
 
-/** Frame for free-play games: only a home button, no stars, no tasks. */
+/**
+ * Frame for free-play games: a home button, no stars, no tasks. With [onBack], a second button
+ * (showing [backIcon]) leads one level up, e.g. from a picture board to the list of boards.
+ */
 @Composable
-fun FreePlayScaffold(onQuit: () -> Unit, content: @Composable () -> Unit) {
+fun FreePlayScaffold(
+    onQuit: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    backIcon: Int = R.drawable.icon_boards,
+    backLabel: String = "Zurück",
+    content: @Composable () -> Unit,
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -56,6 +65,10 @@ fun FreePlayScaffold(onQuit: () -> Unit, content: @Composable () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             EmojiButton(R.drawable.emoji_home, "Zurück zum Start", onQuit, size = 64.dp)
+            if (onBack != null) {
+                Spacer(Modifier.size(24.dp))
+                EmojiButton(backIcon, backLabel, onBack, size = 64.dp)
+            }
             Spacer(Modifier.weight(1f))
         }
         Box(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp), contentAlignment = Alignment.Center) {
