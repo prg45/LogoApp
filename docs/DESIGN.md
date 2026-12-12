@@ -1,0 +1,257 @@
+# LogoApp – Design (Draft v0.1)
+
+A German-language Android tablet app in which children with speech and language
+impairments practise through short, playful exercises. It is meant to support
+speech therapy (Logopädie), not to replace it.
+
+> **Note:** this draft is written from a software perspective. The choice of
+> exercises, word lists and feedback should be reviewed with a speech and
+> language therapist (Logopädin/Logopäde) before the app is used with children.
+
+---
+
+## 1. Goals and non-goals
+
+**Goals**
+- Short, motivating practice sessions (about 5–10 minutes) for children aged
+  roughly 3–8, at home with a parent or in a therapy session.
+- Easy to use without reading: every instruction is spoken, and every control is
+  a large picture or icon.
+- Modular: a game is a self-contained plug-in, and new games and word lists can
+  be added without touching the core.
+- Private by design: no account, no cloud, no tracking. Audio never leaves the
+  device.
+
+**Non-goals (for now)**
+- Diagnosis, or any claim of therapeutic effect. This keeps the app clear of the
+  EU medical-device rules (MDR) and should be kept in mind when writing the app
+  description.
+- Precise, sound-level grading of pronunciation (see §4.3).
+- Languages other than German, phones, iOS.
+
+## 2. Target platform
+
+| | |
+|---|---|
+| Device | Android tablets, landscape; reference device Samsung Galaxy Tab S7+ (12.4", Android 10 → 13) |
+| `minSdk` | 29 (Android 10) |
+| `targetSdk` | latest stable |
+| Language | Kotlin |
+| UI | Jetpack Compose with a custom, child-friendly theme |
+| Other | Coroutines/Flow, Room (progress), DataStore (settings), Hilt (dependency injection), Navigation Compose |
+
+## 3. Suggested games
+
+| # | Game (working title) | What it practises | Needs speech recognition? | First version? |
+|---|---|---|---|---|
+| A | **Hör genau!** – the app says a word and the child taps the matching one of two pictures (*Kanne / Tanne*) | Telling similar sounds apart (minimal pairs), a basis for correct articulation | No | ✅ |
+| B | **Was ist das?** – a picture appears, the child names it, the app listens and gives feedback; if needed, the app says the word and the child repeats it | Vocabulary and articulation of target sounds | Yes | ✅ |
+| C | **Silben-Trommel** – the app says a word and the child drums once per syllable (*Ba-na-ne* = 3) | Phonological awareness (syllables, rhythm) | No | ✅ |
+| D | **Luftballon** – holding a sound (*aaaa*, *ssss*) inflates a balloon | Breath and voice control, a warm-up for shy children | Volume only | later |
+| E | **Reim-Paare** – find pictures that rhyme (*Maus – Haus*) | Phonological awareness | No | later |
+| F | **Anlaut-Detektiv** – which picture starts with /m/? | Hearing the first sound of a word | No (optionally yes) | later |
+| G | **Was macht…?** – describe a picture in a short sentence (*Der Hund schläft.*) | Grammar and sentence building | Yes (hard) | later |
+
+**Why A + B + C first:** together they cover listening, speaking and phonological
+awareness. Two of them work without speech recognition and are therefore
+reliable from day one. Game B brings in the whole speech pipeline, which is the
+largest technical risk, early.
+
+### 3.1 Game flow (example: Game B, *Was ist das?*)
+1. A picture appears and the app asks: „Was ist das?“
+2. A microphone animation shows that the app is listening (about 4 s, or until
+   the child stops talking).
+3. Result:
+   - **recognised** → praise, star or sticker;
+   - **similar word recognised** (e.g. the minimal-pair partner) → „Fast! Hör mal: *Schaf*.“ and a second try;
+   - **nothing recognised** → „Sag es noch mal!“
+4. After two unsuccessful tries, the app says the word and the child repeats it
+   once. The effort is rewarded either way.
+
+**Principle:** never punish, always encourage. Rewards are mostly for trying.
+Wrong judgements by the recogniser are expected (§4.3), so they must not cause
+frustration.
+
+### 3.2 Who judges? (setting per game)
+- **Automatisch** – the speech recogniser decides.
+- **Begleitperson** – an adult taps ✓ or ✗. This is reliable and also suits
+  therapy sessions.
+- **Nur üben** – no judging; every attempt is rewarded.
+
+## 4. Speech technology
+
+### 4.1 Speech output (TTS)
+
+All speech output goes through a common interface:
+`interface Speaker { suspend fun say(text: String, rate: Float = 0.85f) }`
+
+| Option | Pros | Cons |
+|---|---|---|
+| Android `TextToSpeech` (Samsung or Google engine, `Locale.GERMAN`) | Built in, no extra download size, offline once the voice is installed | Sound differs between devices; German voice data may first need installing |
+| Bundled neural TTS (e.g. Piper via sherpa-onnx, German voice „thorsten“) | Same voice on every device, offline | About 60 MB larger; voice licence to be checked |
+| Recordings by a human speaker | Best model pronunciation, including exaggerated sounds (e.g. a long *sch*) | Has to be recorded for every word |
+
+**Recommendation:** start with Android TTS. Store optional recordings with each
+item in the content model; when a recording exists, it is played instead of TTS.
+Note that TTS is poor at isolated sounds („mach mal *sch*“), so those should
+always be recordings.
+
+### 4.2 Speech recognition (ASR)
+
+All recognition goes through a common interface:
+`interface Listener { suspend fun listen(expected: List<String>, timeoutMs: Long): RecognitionResult }`
+
+| Option | Assessment |
+|---|---|
+| **Vosk**, small German model (about 45 MB, Apache 2.0) | Fully offline. Can be restricted to a fixed word list for each turn (target word, its minimal-pair partners and „unbekannt“), which suits this app well. **Preferred.** |
+| Android `SpeechRecognizer`, on-device mode (API 31+) | Built in, but depends on the device and needs a German offline language pack. The standard mode sends audio to Google or Samsung servers, which is not acceptable for children's voices. |
+| Whisper (whisper.cpp / sherpa-onnx) | Stronger on free speech, but large, slow on tablets, and tends to invent words. A candidate for game G at most. |
+
+Restricting recognition to a word list means the recogniser only has to decide
+„Schaf, Schal, Kaff or something else?“, which is much more robust than free
+transcription.
+
+### 4.3 Limitations, stated honestly
+- Speech recognisers are trained mainly on adult speech. Children's voices, and
+  especially impaired speech, are recognised noticeably worse.
+- A recogniser hears whole words, not single sounds. It cannot reliably tell
+  whether a /ʃ/ was formed correctly (lisping, Schetismus and similar); that
+  remains a task for the therapist. Phoneme-level assessment would need research
+  models and is out of scope.
+- So the recogniser is used **leniently and as a guide**, never as the only
+  measure of success (see §3.2).
+- **First technical step:** a test spike that measures recognition accuracy with
+  a constrained word list, first with adult speakers and later, with consent,
+  with children.
+
+## 5. Architecture
+
+### 5.1 Gradle modules
+
+```
+:app                    – entry point, navigation, game list
+:core:model             – Item, WordSet, MinimalPair, SessionResult …
+:core:content           – loads content packs (JSON + images/audio from assets)
+:core:speech            – Speaker / Listener interfaces, AudioLevelMeter
+:speech:android-tts     – Speaker based on Android TextToSpeech
+:speech:vosk            – Listener based on Vosk (offline)
+:core:data              – Room: progress, sessions; DataStore: settings
+:core:ui                – theme, large buttons, reward animations, mic indicator
+:core:game              – GameModule API, GameRegistry, session engine
+:game:hoer-genau        – Game A
+:game:was-ist-das       – Game B
+:game:silben-trommel    – Game C
+:feature:parents        – parent area (behind a parent gate)
+```
+
+Games depend only on `:core:*`, never on each other or on `:app`. Adding a game
+means adding a new module and registering it.
+
+### 5.2 Game interface (sketch)
+
+```kotlin
+interface GameModule {
+    val id: String                         // "was-ist-das"
+    val title: String                      // "Was ist das?"
+    val icon: Int                          // drawable resource
+    val requires: Set<Capability>          // e.g. MICROPHONE, SPEECH_RECOGNITION
+    fun availableSets(content: ContentRepository): List<WordSet>
+
+    @Composable
+    fun Play(session: GameSession, onFinish: (SessionResult) -> Unit)
+}
+
+class GameSession(
+    val wordSet: WordSet,
+    val settings: GameSettings,            // judging mode, number of rounds, speech rate …
+    val speaker: Speaker,
+    val listener: Listener?,
+    val rewards: RewardService,
+)
+```
+
+Games are registered through Hilt multibinding (`@IntoSet`), and `:app` shows
+every registered game whose `requires` are met on the device.
+
+### 5.3 Content model (data, not code)
+
+Word lists and pictures live in content packs: JSON files plus images and
+recordings. That way a therapist could later contribute new content without
+programming.
+
+```json
+{
+  "id": "schaf",
+  "word": "Schaf",
+  "article": "das",
+  "syllables": ["Schaf"],
+  "sounds": [{ "sound": "ʃ", "position": "initial" }],
+  "category": "tiere",
+  "image": "images/schaf.svg",
+  "audio": "audio/schaf.ogg"
+}
+```
+
+Further objects:
+- `WordSet` – e.g. „/ʃ/ am Wortanfang“ or „Tiere“.
+- `MinimalPair` – e.g. `kanne`/`tanne` with the contrast `k–t`.
+
+**Initial content (proposal, to be reviewed by a therapist):**
+- **k–t** (fronting of /k/, a common pattern): Kanne/Tanne, Kasse/Tasse, Keller/Teller, Kopf/Topf
+- **sch–s**: Tasche/Tasse
+- **Rhymes and minimal pairs**: Maus/Haus, Hose/Rose, Hase/Nase, Hund/Mund, Fisch/Tisch, Kuh/Schuh
+- **/ʃ/ in different positions**: Schaf, Schuh, Schere (start) · Tasche, Flasche (middle) · Fisch, Tisch (end)
+
+**Pictures:** they must be clear and licensed for reuse. Options:
+- OpenMoji (CC BY-SA 4.0) or Twemoji (CC BY 4.0) for the prototype;
+- commissioned illustrations later.
+
+ARASAAC pictograms are widely used in therapy, but their licence (CC BY-NC-SA)
+does not allow commercial use. Asset licences are documented separately from
+the MIT licence of the code.
+
+## 6. User experience
+- **Child area:** start screen with large game tiles, everything spoken
+  („Tippe auf das Spiel, das du spielen möchtest“). No text that a child has to
+  read. Touch targets at least 96 dp. Calm colours, no time pressure.
+- **Rewards:** a star after each round and a sticker for a sticker album at the
+  end of a session, with short animations and sounds. No loot boxes, no
+  purchases.
+- **Parent area** behind a parent gate (e.g. hold a button for 3 s and then solve
+  a simple sum). It contains:
+  - word-list selection per game (e.g. „heute: k–t“);
+  - judging mode and session length;
+  - progress per sound and word (local only);
+  - a check of the TTS voice and the speech model.
+- **Microphone indicator:** recording happens only while it is clearly visible.
+
+## 7. Privacy and security
+- **No `INTERNET` permission.** The app cannot transfer data, which is easy for
+  parents to verify. The speech model and TTS voice are bundled with the app or
+  supplied by the system.
+- Audio is processed only in memory and never stored. Optional recordings for
+  the parents to listen to could come later: off by default, local only, with
+  their own deletion function.
+- Progress data stays local (Room). No analytics and no crash reporting to
+  third parties.
+- This matters because these are children's health-related data, which GDPR
+  (Art. 8 and Art. 9) treats with particular care.
+
+## 8. Milestones
+
+| | Content |
+|---|---|
+| **M0** | Project skeleton (modules, theme, navigation), GitHub Actions builds a debug APK |
+| **M1** | Speech spike: test screen for TTS and Vosk with a constrained word list; measure accuracy; final ASR decision |
+| **M2** | Content pack v1 + Game A (*Hör genau!*) + reward system |
+| **M3** | Game B (*Was ist das?*) with the three judging modes |
+| **M4** | Game C (*Silben-Trommel*), parent area, progress |
+| **M5** | Review with a speech and language therapist and a first test with children; adjust |
+
+## 9. Open questions
+1. Is there a speech and language therapist who could review the content and the
+   exercises?
+2. Who records the audio, if anyone (parent, therapist, speaker)?
+3. Is the app meant to be distributed (Play Store, F-Droid) or for private use
+   only? This affects image licences and legal checks.
+4. Age range of the target group (affects the games, voice and look)?
