@@ -5,12 +5,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import de.logoapp.core.content.ContentRepository
+import de.logoapp.core.game.ChoiceKind
 import de.logoapp.core.game.GameModule
 import de.logoapp.core.game.GameServices
 import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.Practice
 import de.logoapp.core.progress.PracticeStats
 import de.logoapp.core.game.SessionResult
+import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.WordSet
 import de.logoapp.core.progress.ProgressStore
 import de.logoapp.core.progress.RoundRecord
@@ -48,10 +50,52 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Each game session gets its own ViewModelStore, cleared when the session ends. */
     private var sessionStore: ViewModelStore? = null
 
+    /** Everything the adult can pick for [game]: item ids, or minimal-pair ids for pair games. */
+    fun candidatesFor(game: GameModule, pack: ContentPack = content.pack): List<String> = when (game.chooses) {
+        ChoiceKind.ITEMS -> pack.items.filter(game::canUse).map { it.id }
+        ChoiceKind.PAIRS -> pack.minimalPairs.map { it.id }
+    }
+
+    /** The ids a preset word list contributes to [game]. */
+    fun presetIds(game: GameModule, set: WordSet, pack: ContentPack = content.pack): List<String> = when (game.chooses) {
+        ChoiceKind.ITEMS -> set.items.filter { id -> pack.items.any { it.id == id && game.canUse(it) } }
+        ChoiceKind.PAIRS -> set.pairs
+    }
+
+    /** The game's own word list: what the adult chose, else the preset chosen earlier, else the first preset. */
+    fun selectionFor(game: GameModule, pack: ContentPack = content.pack): List<String> {
+        val s = settings.settings.value
+        val stored = s.lists[game.id]
+        val ids = stored ?: run {
+            val sets = game.wordSets(pack)
+            val preset = sets.firstOrNull { it.id == s.wordSets[game.id] } ?: sets.firstOrNull()
+            preset?.let { presetIds(game, it, pack) } ?: emptyList()
+        }
+        val known = candidatesFor(game, pack).toSet()
+        return ids.filter { it in known }
+    }
+
+    /** The word list a session of [game] plays with; null if the list is empty. */
     fun wordSetFor(game: GameModule): WordSet? {
-        val sets = game.wordSets(content.pack)
-        val chosen = settings.settings.value.wordSets[game.id]
-        return sets.firstOrNull { it.id == chosen } ?: sets.firstOrNull()
+        val pack = content.pack
+        val ids = selectionFor(game, pack).ifEmpty { return null }
+        return when (game.chooses) {
+            ChoiceKind.ITEMS -> WordSet("auswahl-${game.id}", "Eigene Auswahl", items = ids, games = listOf(game.id))
+            ChoiceKind.PAIRS -> WordSet(
+                "auswahl-${game.id}",
+                "Eigene Auswahl",
+                items = ids.flatMap { pack.pair(it).let { p -> listOf(p.a, p.b) } }.distinct(),
+                pairs = ids,
+                games = listOf(game.id),
+            )
+        }
+    }
+
+    /** The games on the start screen, in the adult's order, without hidden games and games without words. */
+    fun homeGames(): List<GameModule> {
+        val s = settings.settings.value
+        return s.arrange(GameRegistry.games) { it.id }
+            .filter { it.id !in s.hiddenGames && wordSetFor(it) != null }
     }
 
     fun start(game: GameModule) {

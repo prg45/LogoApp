@@ -28,7 +28,7 @@ object ContentPackParser {
         for (item in pack.items) {
             if (item.syllables.isEmpty()) problems += "Item '${item.id}' has no syllables"
             val joined = item.syllables.joinToString("")
-            if (!joined.equals(item.word, ignoreCase = true)) {
+            if (!joined.equals(item.word.replace(" ", ""), ignoreCase = true)) {
                 problems += "Item '${item.id}': syllables '$joined' do not spell '${item.word}'"
             }
             if (!fileExists(item.image)) problems += "Item '${item.id}': image '${item.image}' missing"

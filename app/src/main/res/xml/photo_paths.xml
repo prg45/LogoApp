@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The camera app writes a new photo here; it is cropped and stored, then deleted. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>

@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.logoapp.core.game.Capability
+import de.logoapp.core.game.ChoiceKind
 import de.logoapp.core.game.GameModule
 import de.logoapp.core.game.GameScaffold
 import de.logoapp.core.game.GameSession
@@ -39,6 +40,8 @@ object HoerGenauGame : GameModule {
     override val requires = setOf(Capability.SPEECH_OUTPUT)
 
     override fun wordSets(pack: ContentPack): List<WordSet> = pack.wordSets.filter { it.pairs.isNotEmpty() && it.isFor(id) }
+
+    override val chooses = ChoiceKind.PAIRS
 
     @Composable
     override fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit) {

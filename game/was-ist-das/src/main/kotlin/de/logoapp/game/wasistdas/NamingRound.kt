@@ -54,7 +54,7 @@ class NamingRound(
         attempts = 0
         solved = false
         say(if (firstRound) "Was ist das? Sag es ganz laut!" else "Was ist das?")
-        when (effectiveMode()) {
+        when (effectiveMode(item)) {
             JudgingMode.AUTOMATIC -> automatic(item, partners, distractors)
             JudgingMode.ADULT -> adult(item)
             JudgingMode.PRACTICE -> practice(item)
@@ -63,9 +63,15 @@ class NamingRound(
         return RoundResult(item.id, attempts.coerceAtLeast(1), solved)
     }
 
-    /** Automatic judging needs a working microphone; otherwise the adult judges. */
-    private fun effectiveMode(): JudgingMode =
-        if (mode == JudgingMode.AUTOMATIC && listener?.status?.value != ListenerStatus.READY) JudgingMode.ADULT else mode
+    /**
+     * Automatic judging needs a working microphone and a word the recogniser knows
+     * (own words added by the adults may be missing); otherwise the adult judges.
+     */
+    private fun effectiveMode(item: Item): JudgingMode {
+        if (mode != JudgingMode.AUTOMATIC) return mode
+        val listener = listener ?: return JudgingMode.ADULT
+        return if (listener.status.value == ListenerStatus.READY && listener.knows(item.word)) mode else JudgingMode.ADULT
+    }
 
     private suspend fun automatic(item: Item, partners: List<Item>, distractors: List<Item>) {
         val listener = listener ?: return adult(item)

@@ -31,10 +31,14 @@ data class TargetSound(
 data class Item(
     val id: String,
     val word: String,
-    val article: Article,
+    /** Null for words used without an article, e.g. „Mama“, „Ja“, „Trinken“. */
+    val article: Article? = null,
     /** Spoken syllables (Sprechsilben), e.g. ["Ba", "na", "ne"]. */
     val syllables: List<String>,
-    /** Path of the picture, relative to the content pack's root. */
+    /**
+     * Path of the picture, relative to the content pack's root; pictures added by the
+     * parents start with [USER_IMAGE] and live in the app's private storage.
+     */
     val image: String,
     val category: String,
     val sounds: List<TargetSound> = emptyList(),
@@ -43,8 +47,14 @@ data class Item(
 ) {
     val syllableCount: Int get() = syllables.size
 
-    /** „die Kanne“ */
-    val withArticle: String get() = "${article.nominative} $word"
+    /** „die Kanne“, or just the word if it has no article. */
+    val withArticle: String get() = article?.let { "${it.nominative} $word" } ?: word
+
+    val hasUserImage: Boolean get() = image.startsWith(USER_IMAGE)
+
+    companion object {
+        const val USER_IMAGE = "user:"
+    }
 }
 
 /** Two words that differ in a single sound, e.g. Kanne/Tanne (contrast "k–t"). */

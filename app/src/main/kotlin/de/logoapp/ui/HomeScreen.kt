@@ -33,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.logoapp.AppViewModel
@@ -52,7 +53,9 @@ import de.logoapp.core.ui.R as UiR
 fun HomeScreen(app: AppViewModel) {
     val status by app.speaker.status.collectAsStateWithLifecycle()
     val sessions by app.progress.sessions.collectAsStateWithLifecycle()
-    val games = GameRegistry.games.filter { app.wordSetFor(it) != null }
+    val settings by app.settings.settings.collectAsStateWithLifecycle()
+    val pack by app.content.packs.collectAsStateWithLifecycle()
+    val games = remember(settings, pack) { app.homeGames() }
 
     // Games that listen ask for the microphone the first time; without it, an adult judges.
     var pendingGame by remember { mutableStateOf<GameModule?>(null) }
@@ -102,10 +105,12 @@ fun HomeScreen(app: AppViewModel) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(32.dp),
-                modifier = Modifier.widthIn(max = 1100.dp),
+                modifier = Modifier.widthIn(max = 1200.dp),
             ) {
+                // Up to three games get big tiles; more games get smaller ones, so all fit on one screen.
+                val tileSize = if (games.size <= 3) 320.dp else 260.dp
                 games.forEachIndexed { index, game ->
-                    GameTile(game, index) { start(game) }
+                    GameTile(game, index, tileSize) { start(game) }
                 }
             }
         }
@@ -113,13 +118,13 @@ fun HomeScreen(app: AppViewModel) {
 }
 
 @Composable
-private fun GameTile(game: GameModule, index: Int, onClick: () -> Unit) {
+private fun GameTile(game: GameModule, index: Int, size: Dp, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = LogoColors.TilePalette[index % LogoColors.TilePalette.size],
         shadowElevation = 6.dp,
-        modifier = Modifier.size(320.dp),
+        modifier = Modifier.size(size),
     ) {
         Column(
             Modifier.padding(24.dp),
@@ -134,9 +139,10 @@ private fun GameTile(game: GameModule, index: Int, onClick: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Text(
                 game.title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = if (size < 300.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.size(width = 240.dp, height = 44.dp),
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth().height(44.dp),
             )
         }
     }

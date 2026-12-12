@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Only for YouTube videos in „Bilder-Kino“: the video player loads them from YouTube.
+        Speech recognition, photos and progress never leave the tablet.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

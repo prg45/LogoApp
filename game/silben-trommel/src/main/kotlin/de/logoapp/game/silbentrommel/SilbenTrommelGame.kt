@@ -41,6 +41,7 @@ import de.logoapp.core.game.GameScaffold
 import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.SessionResult
 import de.logoapp.core.model.ContentPack
+import de.logoapp.core.model.Item
 import de.logoapp.core.model.WordSet
 import de.logoapp.core.ui.CardState
 import de.logoapp.core.ui.LogoColors
@@ -59,6 +60,9 @@ object SilbenTrommelGame : GameModule {
     override val requires = setOf(Capability.SPEECH_OUTPUT)
 
     override fun wordSets(pack: ContentPack): List<WordSet> = pack.wordSets.filter { it.items.isNotEmpty() && it.isFor(id) }
+
+    /** Words with 1 to 5 syllables (one drum beat each). */
+    override fun canUse(item: Item): Boolean = item.syllableCount in 1..5
 
     @Composable
     override fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit) {

@@ -80,6 +80,8 @@ class VoskListener(context: Context) : Listener {
         }
     }
 
+    override fun knows(word: String): Boolean = model?.let { VoskVocabulary.knows(it, word) } ?: true
+
     @SuppressLint("MissingPermission") // checked right before use
     override suspend fun listen(expected: List<String>, timeoutMs: Long): RecognitionResult =
         listenLock.withLock {

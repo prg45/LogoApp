@@ -34,6 +34,12 @@ interface Listener {
 
     /** Call when the microphone permission may have changed. */
     fun refresh()
+
+    /**
+     * Whether [word] is in the recogniser's vocabulary. Words added by the adults may not be;
+     * such words cannot be recognised, so an adult judges them. True if this cannot be checked.
+     */
+    fun knows(word: String): Boolean = true
 }
 
 /** One recognised word; [UNKNOWN] stands for speech that matched none of the expected words. */

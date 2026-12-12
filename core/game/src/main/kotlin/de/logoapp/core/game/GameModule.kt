@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import de.logoapp.core.content.ContentRepository
 import de.logoapp.core.model.ContentPack
+import de.logoapp.core.model.Item
 import de.logoapp.core.model.WordSet
 import de.logoapp.core.speech.Listener
 import de.logoapp.core.speech.Speaker
@@ -33,13 +34,37 @@ interface GameModule {
 
     val requires: Set<Capability>
 
-    /** The word sets this game can be played with; the first one is the default. */
+    /**
+     * Ready-made word lists („Vorlagen“) the adult can start from; the first one is the default.
+     * Each game keeps its own list of words, which the adult can change in the parent area.
+     */
     fun wordSets(pack: ContentPack): List<WordSet>
+
+    /** What the adult picks for this game: single words, or minimal pairs (word with partner). */
+    val chooses: ChoiceKind get() = ChoiceKind.ITEMS
+
+    /** Whether this game can play with [item] at all. */
+    fun canUse(item: Item): Boolean = true
+
+    /** Free play without rounds, judging or stars (e.g. the picture board). */
+    val freePlay: Boolean get() = false
+
+    /** Whether the game has its own settings in the parent area (see [ParentSettings]). */
+    val hasParentSettings: Boolean get() = false
+
+    /** Button and page title for [ParentSettings], e.g. „Videos zuordnen“. */
+    val parentSettingsTitle: String get() = "Einstellungen"
+
+    /** Game-specific settings in the parent area, e.g. which video belongs to which picture. */
+    @Composable
+    fun ParentSettings(items: List<Item>, content: ContentRepository) {}
 
     /** The game's screen. Calls [onFinish] after the last round and [onQuit] if the child leaves early. */
     @Composable
     fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit)
 }
+
+enum class ChoiceKind { ITEMS, PAIRS }
 
 /** Who decides whether the child said a word right (setting in the parent area). */
 enum class JudgingMode(val title: String, val description: String) {

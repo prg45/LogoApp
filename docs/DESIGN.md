@@ -1,4 +1,4 @@
-# LogoApp – Design (Draft v0.2)
+# LogoApp – Design (Draft v0.3)
 
 A German-language Android tablet app in which children with speech and language
 impairments practise through short, playful exercises. It is meant to support
@@ -49,6 +49,8 @@ speech therapy (Logopädie), not to replace it.
 | A | **Hör genau!** – the app says a word and the child taps the matching one of two pictures (*Kanne / Tanne*) | Telling similar sounds apart (minimal pairs), a basis for correct articulation | No | ✅ |
 | B | **Was ist das?** – a picture appears, the child names it, the app listens and gives feedback; if needed, the app says the word and the child repeats it | Vocabulary and articulation of target sounds | Yes | ✅ |
 | C | **Silben-Trommel** – the app says a word and the child drums once per syllable (*Ba-na-ne* = 3) | Phonological awareness (syllables, rhythm) | No | ✅ |
+| H | **Bildertafel** – big pictures; tapping one makes the app say the word. No tasks, no judging | Expressing wishes and feelings without words (like a communication board), learning what pictures stand for; for younger children | No | ✅ |
+| I | **Bilder-Kino** – like the picture board; a picture can have a video, which plays after the word | As H, with a strong reward for pointing at a picture | No | ✅ |
 | D | **Luftballon** – holding a sound (*aaaa*, *ssss*) inflates a balloon | Breath and voice control, a warm-up for shy children | Volume only | later |
 | E | **Reim-Paare** – find pictures that rhyme (*Maus – Haus*) | Phonological awareness | No | later |
 | F | **Anlaut-Detektiv** – which picture starts with /m/? | Hearing the first sound of a word | No (optionally yes) | later |
@@ -227,13 +229,18 @@ teapot) and can be replaced by better illustrations later.
 - **Microphone indicator:** recording happens only while it is clearly visible.
 
 ## 7. Privacy and security
-- **No `INTERNET` permission.** The app cannot transfer data, which is easy for
-  parents to verify. The speech model and TTS voice are bundled with the app or
-  supplied by the system.
+- **Internet only for YouTube.** Up to v0.3 the app had no `INTERNET` permission at all.
+  The game „Bilder-Kino“ needs it to play YouTube videos; the permission comes from that
+  game's module (`game/bilder-kino`), and CI checks that the APK asks for exactly the
+  microphone and internet, nothing else. Only YouTube's player page uses the network
+  (privacy-enhanced `youtube-nocookie.com`); speech recognition, photos, progress and
+  settings never leave the tablet. Videos stored on the tablet work without internet.
+- The speech model and TTS voice are bundled with the app or supplied by the system.
 - Audio is processed only in memory and never stored. Optional recordings for
   the parents to listen to could come later: off by default, local only, with
   their own deletion function.
-- Progress data stays local (Room). No analytics and no crash reporting to
+- Progress data stays local (a JSON file). Photos taken by the parents stay in the app's
+  private storage and are deleted with their word. No analytics and no crash reporting to
   third parties.
 - This matters because these are children's health-related data, which GDPR
   (Art. 8 and Art. 9) treats with particular care.
@@ -271,6 +278,28 @@ teapot) and can be replaced by better illustrations later.
     screen shows the child's star collection. The parent area shows figures per
     game, words that are still hard, the last sessions, and a delete button.
   - CI publishes every build of `main` as the release „Neueste Version“.
+  - v0.4, for children who mainly need to express themselves:
+    - Parent area in tabs: „Allgemein“, „Spiele“, „Bilder & Wörter“, „Fortschritt“.
+    - Own pictures and words (`Customization` in `:core:model`, stored by
+      `ContentRepository`): any picture can be replaced by a photo (camera app or photo
+      picker, then a square crop); name, article (or none) and syllables can be changed;
+      new words can be added and deleted. Bundled content stays untouched underneath,
+      so „Original wiederherstellen“ always works and app updates still bring new words.
+    - Each game has its own word list (pairs for „Hör genau!“), started from a preset
+      („Vorlage“) and changed word by word. Games can be hidden and reordered on the start
+      screen; a game with an empty list is not shown.
+    - 13 everyday words for the picture board (Trinken, Essen, Toilette, Schlafen,
+      Spielen, Mehr, Fertig, Ja, Nein, Hilfe, Aua, Kuscheln, Nach draußen).
+    - Game H „Bildertafel“ and game I „Bilder-Kino“ (free play: no rounds, no stars).
+    - Videos: per picture a YouTube link or a video file on the tablet. YouTube plays in
+      the IFrame player inside a WebView, loaded with the app id as base URL so that
+      YouTube gets the Referer it requires from apps. No player controls, no keyboard,
+      no links out of the page; a paused video shows a big play button; the video closes
+      itself at the end; the adult closes it early by holding ✕ for one second (or with
+      the back gesture). If the video does not load (no internet, embedding not allowed),
+      a message appears and the video closes after a few seconds.
+    - „Was ist das?“: words the speech model does not know (often parents' own words)
+      are judged by the adult automatically.
   - Word choice from progress (`PracticePlanner` in `:core:game`, difficulty in
     `:core:progress`; switch „Schwierige Wörter öfter üben“ in the parent area, on by default):
     - Per game, each word's last four rounds score 0 (first try), 0.5 (solved later) or
@@ -285,6 +314,11 @@ teapot) and can be replaced by better illustrations later.
 - **Next:** testing with real children's voices (with an adult judging in parallel);
   more words and pairs; human recordings for the syllables.
 - **Known limitations:**
+  - The YouTube player has not been tested on a device yet (no network to YouTube in the
+    build environment). YouTube may show ads before some videos; skippable ads need a tap.
+    Rules for embedding can change on YouTube's side.
+  - Pictures keep the order of the word list (bundled words first, own words last);
+    there is no free arrangement on the picture board yet.
   - Speech output depends on the tablet's German voice.
   - Isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may
     sound odd.

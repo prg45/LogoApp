@@ -14,7 +14,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.3.0"
+        versionName = "0.4.0"
 
         // Tablets use ARM processors; leaving out x86 keeps the APK about 20 MB smaller.
         ndk {
@@ -54,6 +54,8 @@ dependencies {
     implementation(project(":game:hoer-genau"))
     implementation(project(":game:silben-trommel"))
     implementation(project(":game:was-ist-das"))
+    implementation(project(":game:bildertafel"))
+    implementation(project(":game:bilder-kino"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

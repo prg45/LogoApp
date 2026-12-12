@@ -3,13 +3,13 @@
     {
       "id": "kanne",
       "word": "Kanne",
-      "article": "die",
       "syllables": [
         "Kan",
         "ne"
       ],
       "image": "images/kanne.png",
       "category": "dinge",
+      "article": "die",
       "sounds": [
         {
           "sound": "k",
@@ -20,13 +20,13 @@
     {
       "id": "tanne",
       "word": "Tanne",
-      "article": "die",
       "syllables": [
         "Tan",
         "ne"
       ],
       "image": "images/tanne.png",
       "category": "natur",
+      "article": "die",
       "sounds": [
         {
           "sound": "t",
@@ -37,13 +37,13 @@
     {
       "id": "katze",
       "word": "Katze",
-      "article": "die",
       "syllables": [
         "Kat",
         "ze"
       ],
       "image": "images/katze.png",
       "category": "tiere",
+      "article": "die",
       "sounds": [
         {
           "sound": "k",
@@ -54,13 +54,13 @@
     {
       "id": "tatze",
       "word": "Tatze",
-      "article": "die",
       "syllables": [
         "Tat",
         "ze"
       ],
       "image": "images/tatze.png",
       "category": "tiere",
+      "article": "die",
       "sounds": [
         {
           "sound": "t",
@@ -71,13 +71,13 @@
     {
       "id": "tasche",
       "word": "Tasche",
-      "article": "die",
       "syllables": [
         "Ta",
         "sche"
       ],
       "image": "images/tasche.png",
       "category": "dinge",
+      "article": "die",
       "sounds": [
         {
           "sound": "sch",
@@ -88,13 +88,13 @@
     {
       "id": "tasse",
       "word": "Tasse",
-      "article": "die",
       "syllables": [
         "Tas",
         "se"
       ],
       "image": "images/tasse.png",
       "category": "dinge",
+      "article": "die",
       "sounds": [
         {
           "sound": "s",
@@ -105,12 +105,12 @@
     {
       "id": "maus",
       "word": "Maus",
-      "article": "die",
       "syllables": [
         "Maus"
       ],
       "image": "images/maus.png",
       "category": "tiere",
+      "article": "die",
       "sounds": [
         {
           "sound": "m",
@@ -121,12 +121,12 @@
     {
       "id": "haus",
       "word": "Haus",
-      "article": "das",
       "syllables": [
         "Haus"
       ],
       "image": "images/haus.png",
       "category": "dinge",
+      "article": "das",
       "sounds": [
         {
           "sound": "h",
@@ -137,13 +137,13 @@
     {
       "id": "hose",
       "word": "Hose",
-      "article": "die",
       "syllables": [
         "Ho",
         "se"
       ],
       "image": "images/hose.png",
       "category": "kleidung",
+      "article": "die",
       "sounds": [
         {
           "sound": "h",
@@ -154,13 +154,13 @@
     {
       "id": "rose",
       "word": "Rose",
-      "article": "die",
       "syllables": [
         "Ro",
         "se"
       ],
       "image": "images/rose.png",
       "category": "natur",
+      "article": "die",
       "sounds": [
         {
           "sound": "r",
@@ -171,13 +171,13 @@
     {
       "id": "hase",
       "word": "Hase",
-      "article": "der",
       "syllables": [
         "Ha",
         "se"
       ],
       "image": "images/hase.png",
       "category": "tiere",
+      "article": "der",
       "sounds": [
         {
           "sound": "h",
@@ -188,13 +188,13 @@
     {
       "id": "nase",
       "word": "Nase",
-      "article": "die",
       "syllables": [
         "Na",
         "se"
       ],
       "image": "images/nase.png",
       "category": "koerper",
+      "article": "die",
       "sounds": [
         {
           "sound": "n",
@@ -205,12 +205,12 @@
     {
       "id": "hund",
       "word": "Hund",
-      "article": "der",
       "syllables": [
         "Hund"
       ],
       "image": "images/hund.png",
       "category": "tiere",
+      "article": "der",
       "sounds": [
         {
           "sound": "h",
@@ -221,12 +221,12 @@
     {
       "id": "mund",
       "word": "Mund",
-      "article": "der",
       "syllables": [
         "Mund"
       ],
       "image": "images/mund.png",
       "category": "koerper",
+      "article": "der",
       "sounds": [
         {
           "sound": "m",
@@ -237,12 +237,12 @@
     {
       "id": "kuh",
       "word": "Kuh",
-      "article": "die",
       "syllables": [
         "Kuh"
       ],
       "image": "images/kuh.png",
       "category": "tiere",
+      "article": "die",
       "sounds": [
         {
           "sound": "k",
@@ -253,12 +253,12 @@
     {
       "id": "schuh",
       "word": "Schuh",
-      "article": "der",
       "syllables": [
         "Schuh"
       ],
       "image": "images/schuh.png",
       "category": "kleidung",
+      "article": "der",
       "sounds": [
         {
           "sound": "sch",
@@ -269,12 +269,12 @@
     {
       "id": "bus",
       "word": "Bus",
-      "article": "der",
       "syllables": [
         "Bus"
       ],
       "image": "images/bus.png",
       "category": "fahrzeuge",
+      "article": "der",
       "sounds": [
         {
           "sound": "b",
@@ -285,12 +285,12 @@
     {
       "id": "nuss",
       "word": "Nuss",
-      "article": "die",
       "syllables": [
         "Nuss"
       ],
       "image": "images/nuss.png",
       "category": "essen",
+      "article": "die",
       "sounds": [
         {
           "sound": "n",
@@ -301,32 +301,32 @@
     {
       "id": "ball",
       "word": "Ball",
-      "article": "der",
       "syllables": [
         "Ball"
       ],
       "image": "images/ball.png",
-      "category": "dinge"
+      "category": "dinge",
+      "article": "der"
     },
     {
       "id": "mond",
       "word": "Mond",
-      "article": "der",
       "syllables": [
         "Mond"
       ],
       "image": "images/mond.png",
-      "category": "natur"
+      "category": "natur",
+      "article": "der"
     },
     {
       "id": "fisch",
       "word": "Fisch",
-      "article": "der",
       "syllables": [
         "Fisch"
       ],
       "image": "images/fisch.png",
       "category": "tiere",
+      "article": "der",
       "sounds": [
         {
           "sound": "sch",
@@ -337,57 +337,57 @@
     {
       "id": "apfel",
       "word": "Apfel",
-      "article": "der",
       "syllables": [
         "Ap",
         "fel"
       ],
       "image": "images/apfel.png",
-      "category": "essen"
+      "category": "essen",
+      "article": "der"
     },
     {
       "id": "auto",
       "word": "Auto",
-      "article": "das",
       "syllables": [
         "Au",
         "to"
       ],
       "image": "images/auto.png",
-      "category": "fahrzeuge"
+      "category": "fahrzeuge",
+      "article": "das"
     },
     {
       "id": "sonne",
       "word": "Sonne",
-      "article": "die",
       "syllables": [
         "Son",
         "ne"
       ],
       "image": "images/sonne.png",
-      "category": "natur"
+      "category": "natur",
+      "article": "die"
     },
     {
       "id": "tiger",
       "word": "Tiger",
-      "article": "der",
       "syllables": [
         "Ti",
         "ger"
       ],
       "image": "images/tiger.png",
-      "category": "tiere"
+      "category": "tiere",
+      "article": "der"
     },
     {
       "id": "schnecke",
       "word": "Schnecke",
-      "article": "die",
       "syllables": [
         "Schne",
         "cke"
       ],
       "image": "images/schnecke.png",
       "category": "tiere",
+      "article": "die",
       "sounds": [
         {
           "sound": "sch",
@@ -398,31 +398,30 @@
     {
       "id": "banane",
       "word": "Banane",
-      "article": "die",
       "syllables": [
         "Ba",
         "na",
         "ne"
       ],
       "image": "images/banane.png",
-      "category": "essen"
+      "category": "essen",
+      "article": "die"
     },
     {
       "id": "telefon",
       "word": "Telefon",
-      "article": "das",
       "syllables": [
         "Te",
         "le",
         "fon"
       ],
       "image": "images/telefon.png",
-      "category": "dinge"
+      "category": "dinge",
+      "article": "das"
     },
     {
       "id": "karotte",
       "word": "Karotte",
-      "article": "die",
       "syllables": [
         "Ka",
         "rot",
@@ -430,6 +429,7 @@
       ],
       "image": "images/karotte.png",
       "category": "essen",
+      "article": "die",
       "sounds": [
         {
           "sound": "k",
@@ -440,31 +440,30 @@
     {
       "id": "elefant",
       "word": "Elefant",
-      "article": "der",
       "syllables": [
         "E",
         "le",
         "fant"
       ],
       "image": "images/elefant.png",
-      "category": "tiere"
+      "category": "tiere",
+      "article": "der"
     },
     {
       "id": "giraffe",
       "word": "Giraffe",
-      "article": "die",
       "syllables": [
         "Gi",
         "raf",
         "fe"
       ],
       "image": "images/giraffe.png",
-      "category": "tiere"
+      "category": "tiere",
+      "article": "die"
     },
     {
       "id": "tomate",
       "word": "Tomate",
-      "article": "die",
       "syllables": [
         "To",
         "ma",
@@ -472,6 +471,7 @@
       ],
       "image": "images/tomate.png",
       "category": "essen",
+      "article": "die",
       "sounds": [
         {
           "sound": "t",
@@ -482,7 +482,6 @@
     {
       "id": "krokodil",
       "word": "Krokodil",
-      "article": "das",
       "syllables": [
         "Kro",
         "ko",
@@ -490,6 +489,7 @@
       ],
       "image": "images/krokodil.png",
       "category": "tiere",
+      "article": "das",
       "sounds": [
         {
           "sound": "k",
@@ -500,7 +500,6 @@
     {
       "id": "hubschrauber",
       "word": "Hubschrauber",
-      "article": "der",
       "syllables": [
         "Hub",
         "schrau",
@@ -508,6 +507,7 @@
       ],
       "image": "images/hubschrauber.png",
       "category": "fahrzeuge",
+      "article": "der",
       "sounds": [
         {
           "sound": "sch",
@@ -518,19 +518,18 @@
     {
       "id": "erdbeere",
       "word": "Erdbeere",
-      "article": "die",
       "syllables": [
         "Erd",
         "bee",
         "re"
       ],
       "image": "images/erdbeere.png",
-      "category": "essen"
+      "category": "essen",
+      "article": "die"
     },
     {
       "id": "schildkroete",
       "word": "Schildkröte",
-      "article": "die",
       "syllables": [
         "Schild",
         "krö",
@@ -538,6 +537,7 @@
       ],
       "image": "images/schildkroete.png",
       "category": "tiere",
+      "article": "die",
       "sounds": [
         {
           "sound": "sch",
@@ -548,19 +548,18 @@
     {
       "id": "pinguin",
       "word": "Pinguin",
-      "article": "der",
       "syllables": [
         "Pin",
         "gu",
         "in"
       ],
       "image": "images/pinguin.png",
-      "category": "tiere"
+      "category": "tiere",
+      "article": "der"
     },
     {
       "id": "schmetterling",
       "word": "Schmetterling",
-      "article": "der",
       "syllables": [
         "Schmet",
         "ter",
@@ -568,12 +567,143 @@
       ],
       "image": "images/schmetterling.png",
       "category": "tiere",
+      "article": "der",
       "sounds": [
         {
           "sound": "sch",
           "position": "initial"
         }
       ]
+    },
+    {
+      "id": "trinken",
+      "word": "Trinken",
+      "syllables": [
+        "Trin",
+        "ken"
+      ],
+      "image": "images/trinken.png",
+      "category": "alltag"
+    },
+    {
+      "id": "essen",
+      "word": "Essen",
+      "syllables": [
+        "Es",
+        "sen"
+      ],
+      "image": "images/essen.png",
+      "category": "alltag"
+    },
+    {
+      "id": "toilette",
+      "word": "Toilette",
+      "syllables": [
+        "Toi",
+        "let",
+        "te"
+      ],
+      "image": "images/toilette.png",
+      "category": "alltag",
+      "article": "die"
+    },
+    {
+      "id": "schlafen",
+      "word": "Schlafen",
+      "syllables": [
+        "Schla",
+        "fen"
+      ],
+      "image": "images/schlafen.png",
+      "category": "alltag"
+    },
+    {
+      "id": "spielen",
+      "word": "Spielen",
+      "syllables": [
+        "Spie",
+        "len"
+      ],
+      "image": "images/spielen.png",
+      "category": "alltag"
+    },
+    {
+      "id": "mehr",
+      "word": "Mehr",
+      "syllables": [
+        "Mehr"
+      ],
+      "image": "images/mehr.png",
+      "category": "alltag"
+    },
+    {
+      "id": "fertig",
+      "word": "Fertig",
+      "syllables": [
+        "Fer",
+        "tig"
+      ],
+      "image": "images/fertig.png",
+      "category": "alltag"
+    },
+    {
+      "id": "ja",
+      "word": "Ja",
+      "syllables": [
+        "Ja"
+      ],
+      "image": "images/ja.png",
+      "category": "alltag"
+    },
+    {
+      "id": "nein",
+      "word": "Nein",
+      "syllables": [
+        "Nein"
+      ],
+      "image": "images/nein.png",
+      "category": "alltag"
+    },
+    {
+      "id": "hilfe",
+      "word": "Hilfe",
+      "syllables": [
+        "Hil",
+        "fe"
+      ],
+      "image": "images/hilfe.png",
+      "category": "alltag"
+    },
+    {
+      "id": "aua",
+      "word": "Aua",
+      "syllables": [
+        "Au",
+        "a"
+      ],
+      "image": "images/aua.png",
+      "category": "alltag"
+    },
+    {
+      "id": "kuscheln",
+      "word": "Kuscheln",
+      "syllables": [
+        "Ku",
+        "scheln"
+      ],
+      "image": "images/kuscheln.png",
+      "category": "alltag"
+    },
+    {
+      "id": "draussen",
+      "word": "Nach draußen",
+      "syllables": [
+        "Nach",
+        "drau",
+        "ßen"
+      ],
+      "image": "images/draussen.png",
+      "category": "alltag"
     }
   ],
   "minimalPairs": [
@@ -843,6 +973,143 @@
       ],
       "games": [
         "was-ist-das"
+      ]
+    },
+    {
+      "id": "tafel-alltag",
+      "title": "Alltag: Wünsche und Gefühle",
+      "items": [
+        "trinken",
+        "essen",
+        "toilette",
+        "schlafen",
+        "spielen",
+        "mehr",
+        "fertig",
+        "ja",
+        "nein",
+        "hilfe",
+        "aua",
+        "kuscheln",
+        "draussen"
+      ],
+      "games": [
+        "bildertafel"
+      ]
+    },
+    {
+      "id": "kino-tiere",
+      "title": "Tiere",
+      "items": [
+        "katze",
+        "hund",
+        "kuh",
+        "maus",
+        "hase",
+        "fisch",
+        "tiger",
+        "elefant",
+        "giraffe",
+        "krokodil",
+        "pinguin",
+        "schildkroete",
+        "schnecke",
+        "schmetterling"
+      ],
+      "games": [
+        "bildertafel",
+        "bilder-kino"
+      ]
+    },
+    {
+      "id": "tafel-essen",
+      "title": "Essen und Trinken",
+      "items": [
+        "trinken",
+        "nuss",
+        "apfel",
+        "banane",
+        "karotte",
+        "tomate",
+        "erdbeere"
+      ],
+      "games": [
+        "bildertafel",
+        "bilder-kino"
+      ]
+    },
+    {
+      "id": "tafel-fahrzeuge",
+      "title": "Fahrzeuge",
+      "items": [
+        "bus",
+        "auto",
+        "hubschrauber"
+      ],
+      "games": [
+        "bildertafel",
+        "bilder-kino"
+      ]
+    },
+    {
+      "id": "tafel-alle",
+      "title": "Alle Wörter",
+      "items": [
+        "kanne",
+        "tanne",
+        "katze",
+        "tatze",
+        "tasche",
+        "tasse",
+        "maus",
+        "haus",
+        "hose",
+        "rose",
+        "hase",
+        "nase",
+        "hund",
+        "mund",
+        "kuh",
+        "schuh",
+        "bus",
+        "nuss",
+        "ball",
+        "mond",
+        "fisch",
+        "apfel",
+        "auto",
+        "sonne",
+        "tiger",
+        "schnecke",
+        "banane",
+        "telefon",
+        "karotte",
+        "elefant",
+        "giraffe",
+        "tomate",
+        "krokodil",
+        "hubschrauber",
+        "erdbeere",
+        "schildkroete",
+        "pinguin",
+        "schmetterling",
+        "trinken",
+        "essen",
+        "toilette",
+        "schlafen",
+        "spielen",
+        "mehr",
+        "fertig",
+        "ja",
+        "nein",
+        "hilfe",
+        "aua",
+        "kuscheln",
+        "draussen"
+      ],
+      "games": [
+        "bildertafel",
+        "bilder-kino"
       ]
     },
     {

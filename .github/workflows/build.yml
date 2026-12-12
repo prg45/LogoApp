@@ -32,11 +32,17 @@ jobs:
       - name: Build and test
         run: ./gradlew --console=plain assembleDebug testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
 
-      - name: Check that the app requests no internet access
+      - name: Check that the app requests only the expected permissions
+        # Microphone (speech recognition, on the device) and internet (only for YouTube videos
+        # in „Bilder-Kino“). Anything else must be added here on purpose.
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
-          if "$AAPT" dump permissions app/build/outputs/apk/debug/app-debug.apk | grep -q 'android.permission.INTERNET'; then
-            echo "The app must not request the INTERNET permission." >&2
+          actual=$("$AAPT" dump permissions app/build/outputs/apk/debug/app-debug.apk \
+            | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | grep -v '^de.logoapp.' | sort)
+          expected=$(printf '%s\n' android.permission.INTERNET android.permission.RECORD_AUDIO | sort)
+          if [ "$actual" != "$expected" ]; then
+            echo "Unexpected permissions:" >&2
+            diff <(echo "$expected") <(echo "$actual") >&2
             exit 1
           fi
 

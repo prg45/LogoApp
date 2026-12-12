@@ -12,9 +12,23 @@ data class AppSettings(
     val judging: JudgingMode = JudgingMode.AUTOMATIC,
     /** Choose words the child found hard more often (from the saved progress). */
     val practiceHardWords: Boolean = true,
-    /** Selected word set per game id; missing means the game's default. */
+    /** Word list chosen earlier (before own lists existed) per game id; used as the starting list. */
     val wordSets: Map<String, String> = emptyMap(),
-)
+    /** Each game's own word list (item or pair ids); missing means the game's first preset. */
+    val lists: Map<String, List<String>> = emptyMap(),
+    /** Order of the games on the start screen (game ids); games not listed come last. */
+    val homeOrder: List<String> = emptyList(),
+    /** Games hidden from the start screen. */
+    val hiddenGames: Set<String> = emptySet(),
+) {
+    /** The games to show on the start screen, in order. */
+    fun <G> arrange(games: List<G>, id: (G) -> String): List<G> {
+        val position = homeOrder.withIndex().associate { (i, g) -> g to i }
+        return games.withIndex()
+            .sortedBy { (i, g) -> position[id(g)] ?: (homeOrder.size + i) }
+            .map { it.value }
+    }
+}
 
 /** Settings made by the adult in the parent area; stored locally on the device. */
 class SettingsStore(context: Context) {
@@ -32,7 +46,14 @@ class SettingsStore(context: Context) {
         wordSets = prefs.all.filterKeys { it.startsWith(PREFIX_SET) }
             .mapNotNull { (k, v) -> (v as? String)?.let { k.removePrefix(PREFIX_SET) to it } }
             .toMap(),
+        lists = prefs.all.filterKeys { it.startsWith(PREFIX_LIST) }
+            .mapNotNull { (k, v) -> (v as? String)?.let { k.removePrefix(PREFIX_LIST) to split(it) } }
+            .toMap(),
+        homeOrder = split(prefs.getString(KEY_HOME_ORDER, "") ?: ""),
+        hiddenGames = split(prefs.getString(KEY_HIDDEN, "") ?: "").toSet(),
     )
+
+    private fun split(text: String) = text.split(',').filter { it.isNotBlank() }
 
     fun setRounds(rounds: Int) = update { prefs.edit().putInt(KEY_ROUNDS, rounds).apply() }
     fun setSpeechRate(rate: Float) = update { prefs.edit().putFloat(KEY_RATE, rate).apply() }
@@ -40,6 +61,16 @@ class SettingsStore(context: Context) {
     fun setPracticeHardWords(on: Boolean) = update { prefs.edit().putBoolean(KEY_PRACTICE_HARD, on).apply() }
     fun setWordSet(gameId: String, setId: String) =
         update { prefs.edit().putString(PREFIX_SET + gameId, setId).apply() }
+
+    fun setList(gameId: String, ids: List<String>) =
+        update { prefs.edit().putString(PREFIX_LIST + gameId, ids.joinToString(",")).apply() }
+
+    fun setHomeOrder(ids: List<String>) = update { prefs.edit().putString(KEY_HOME_ORDER, ids.joinToString(",")).apply() }
+
+    fun setGameVisible(gameId: String, visible: Boolean) = update {
+        val hidden = _settings.value.hiddenGames.let { if (visible) it - gameId else it + gameId }
+        prefs.edit().putString(KEY_HIDDEN, hidden.joinToString(",")).apply()
+    }
 
     private fun update(write: () -> Unit) {
         write()
@@ -52,5 +83,8 @@ class SettingsStore(context: Context) {
         const val KEY_JUDGING = "judging"
         const val KEY_PRACTICE_HARD = "practice_hard_words"
         const val PREFIX_SET = "word_set."
+        const val PREFIX_LIST = "list."
+        const val KEY_HOME_ORDER = "home_order"
+        const val KEY_HIDDEN = "hidden_games"
     }
 }

@@ -22,7 +22,13 @@ import de.logoapp.game.wasistdas.WasIstDasGame
 import de.logoapp.core.game.JudgingMode
 import de.logoapp.ui.CelebrationScreen
 import de.logoapp.ui.HomeScreen
+import de.logoapp.ui.ParentPage
 import de.logoapp.ui.ParentScreen
+import de.logoapp.ui.ParentTab
+import de.logoapp.game.bilderkino.BilderKinoGame
+import de.logoapp.game.bilderkino.Video
+import de.logoapp.game.bilderkino.VideoStore
+import de.logoapp.game.bildertafel.BildertafelGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Rule
@@ -79,8 +85,41 @@ class ScreenshotTest {
 
     /** Rendered extra tall so that the whole (scrolling) page is visible. */
     @Test
-    @Config(qualifiers = "w1280dp-h3000dp-port-xhdpi")
-    fun parents() {
+    @Config(qualifiers = "w1280dp-h2600dp-port-xhdpi")
+    fun parents() = shot("parents") { ParentScreen(AppViewModel(context)) }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h2600dp-port-xhdpi")
+    fun parentsGames() = shot("parents-games") { ParentScreen(AppViewModel(context), initialTab = ParentTab.GAMES) }
+
+    @Test
+    fun parentsPictures() {
+        val app = AppViewModel(context)
+        app.content.add("Oma", null, listOf("O", "ma"), app.content.savePhoto(testPhoto()))
+        shot("parents-pictures") { ParentScreen(app, initialTab = ParentTab.PICTURES) }
+    }
+
+    @Test
+    fun parentsWordList() {
+        val app = AppViewModel(context)
+        shot("parents-wordlist") { ParentScreen(app, initialPage = ParentPage.WordList(BildertafelGame)) }
+    }
+
+    @Test
+    fun parentsEditItem() {
+        val app = AppViewModel(context)
+        shot("parents-edit") { ParentScreen(app, initialPage = ParentPage.EditItem("ball")) }
+    }
+
+    @Test
+    fun parentsVideos() {
+        val app = AppViewModel(context)
+        VideoStore(context).set("katze", Video.YouTube("dQw4w9WgXcQ"))
+        shot("parents-videos") { ParentScreen(app, initialPage = ParentPage.GameSettings(BilderKinoGame)) }
+    }
+
+    @Test
+    fun parentsProgress() {
         val app = AppViewModel(context)
         app.progress.clear()
         val now = 1_765_500_000_000L
@@ -92,7 +131,7 @@ class ScreenshotTest {
                 ),
             )
         }
-        shot("parents") { ParentScreen(app) }
+        shot("parents-progress") { ParentScreen(app, initialTab = ParentTab.PROGRESS) }
     }
 
     /** Start screen with collected stars. */
@@ -111,6 +150,21 @@ class ScreenshotTest {
 
     @Test
     fun hoerGenau() = play(HoerGenauGame)
+
+    @Test
+    fun bildertafel() = play(BildertafelGame)
+
+    @Test
+    fun bilderKino() {
+        VideoStore(context).set("katze", Video.YouTube("dQw4w9WgXcQ"))
+        play(BilderKinoGame)
+    }
+
+    /** A coloured square standing in for a photo. */
+    private fun testPhoto(): android.graphics.Bitmap =
+        android.graphics.Bitmap.createBitmap(512, 512, android.graphics.Bitmap.Config.ARGB_8888).apply {
+            eraseColor(android.graphics.Color.rgb(240, 180, 120))
+        }
 
     @Test
     fun silbenTrommel() = play(SilbenTrommelGame)
