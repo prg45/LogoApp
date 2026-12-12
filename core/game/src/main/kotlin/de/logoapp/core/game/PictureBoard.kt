@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.min
 import de.logoapp.core.content.ContentRepository
 import de.logoapp.core.model.Item
 import de.logoapp.core.ui.EmojiButton
+import de.logoapp.core.ui.LocalShowLabels
 import de.logoapp.core.ui.LogoColors
 import de.logoapp.core.ui.R
 import kotlin.math.ceil
@@ -138,15 +139,17 @@ private fun BoardTile(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Image(image, contentDescription = null, modifier = Modifier.weight(1f).fillMaxWidth())
-                Text(
-                    item.word,
-                    style = if (size > 200.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = LogoColors.Text,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+                if (LocalShowLabels.current) {
+                    Text(
+                        item.word,
+                        style = if (size > 200.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = LogoColors.Text,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
             }
             if (badge != null) Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { badge(item) }
         }

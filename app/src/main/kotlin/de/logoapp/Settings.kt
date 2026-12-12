@@ -20,6 +20,10 @@ data class AppSettings(
     val homeOrder: List<String> = emptyList(),
     /** Games hidden from the start screen. */
     val hiddenGames: Set<String> = emptySet(),
+    /** Words under the pictures on the start screen and the picture board. */
+    val showLabels: Boolean = true,
+    /** The parent area says „du“ (true) or „Sie“ (false). */
+    val informal: Boolean = true,
 ) {
     /** The games to show on the start screen, in order. */
     fun <G> arrange(games: List<G>, id: (G) -> String): List<G> {
@@ -51,6 +55,8 @@ class SettingsStore(context: Context) {
             .toMap(),
         homeOrder = split(prefs.getString(KEY_HOME_ORDER, "") ?: ""),
         hiddenGames = split(prefs.getString(KEY_HIDDEN, "") ?: "").toSet(),
+        showLabels = prefs.getBoolean(KEY_LABELS, true),
+        informal = prefs.getBoolean(KEY_INFORMAL, true),
     )
 
     private fun split(text: String) = text.split(',').filter { it.isNotBlank() }
@@ -59,6 +65,8 @@ class SettingsStore(context: Context) {
     fun setSpeechRate(rate: Float) = update { prefs.edit().putFloat(KEY_RATE, rate).apply() }
     fun setJudging(mode: JudgingMode) = update { prefs.edit().putString(KEY_JUDGING, mode.name).apply() }
     fun setPracticeHardWords(on: Boolean) = update { prefs.edit().putBoolean(KEY_PRACTICE_HARD, on).apply() }
+    fun setShowLabels(on: Boolean) = update { prefs.edit().putBoolean(KEY_LABELS, on).apply() }
+    fun setInformal(on: Boolean) = update { prefs.edit().putBoolean(KEY_INFORMAL, on).apply() }
     fun setWordSet(gameId: String, setId: String) =
         update { prefs.edit().putString(PREFIX_SET + gameId, setId).apply() }
 
@@ -86,5 +94,7 @@ class SettingsStore(context: Context) {
         const val PREFIX_LIST = "list."
         const val KEY_HOME_ORDER = "home_order"
         const val KEY_HIDDEN = "hidden_games"
+        const val KEY_LABELS = "show_labels"
+        const val KEY_INFORMAL = "informal"
     }
 }

@@ -20,6 +20,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import de.logoapp.core.ui.LocalInformal
+import de.logoapp.core.ui.LocalShowLabels
 import de.logoapp.core.ui.LogoTheme
 import de.logoapp.ui.CelebrationScreen
 import de.logoapp.ui.HomeScreen
@@ -37,30 +39,36 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setContent {
+            val settings by app.settings.settings.collectAsStateWithLifecycle()
             LogoTheme {
-                val screen by app.screen.collectAsStateWithLifecycle()
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                    when (val s = screen) {
-                        Screen.Home -> HomeScreen(app)
-                        Screen.Parents -> {
-                            BackHandler { app.home() }
-                            ParentScreen(app)
-                        }
-                        is Screen.Playing -> {
-                            BackHandler { app.home() }
-                            key(s) {
-                                CompositionLocalProvider(LocalViewModelStoreOwner provides s.owner) {
-                                    s.game.Play(
-                                        session = s.session,
-                                        onFinish = { result -> app.finish(s.game, result) },
-                                        onQuit = { app.home() },
-                                    )
+                CompositionLocalProvider(
+                    LocalShowLabels provides settings.showLabels,
+                    LocalInformal provides settings.informal,
+                ) {
+                    val screen by app.screen.collectAsStateWithLifecycle()
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                        when (val s = screen) {
+                            Screen.Home -> HomeScreen(app)
+                            Screen.Parents -> {
+                                BackHandler { app.home() }
+                                ParentScreen(app)
+                            }
+                            is Screen.Playing -> {
+                                BackHandler { app.home() }
+                                key(s) {
+                                    CompositionLocalProvider(LocalViewModelStoreOwner provides s.owner) {
+                                        s.game.Play(
+                                            session = s.session,
+                                            onFinish = { result -> app.finish(s.game, result) },
+                                            onQuit = { app.home() },
+                                        )
+                                    }
                                 }
                             }
-                        }
-                        is Screen.Celebrate -> {
-                            BackHandler { app.home() }
-                            CelebrationScreen(app, s.result)
+                            is Screen.Celebrate -> {
+                                BackHandler { app.home() }
+                                CelebrationScreen(app, s.result)
+                            }
                         }
                     }
                 }

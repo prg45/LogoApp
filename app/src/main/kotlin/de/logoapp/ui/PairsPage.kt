@@ -36,6 +36,7 @@ import de.logoapp.AppViewModel
 import de.logoapp.core.game.ChoiceKind
 import de.logoapp.core.game.GameModule
 import de.logoapp.core.ui.LogoColors
+import de.logoapp.core.ui.du
 
 /**
  * The word pairs („Kanne – Tanne“) shared by „Hör genau!“ and „Was ist das?“: remove pairs,
@@ -128,7 +129,12 @@ internal fun PairsPage(app: AppViewModel, forGame: GameModule?, onBack: () -> Un
             full {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 16.dp)) {
                     Text("Neues Wortpaar", style = MaterialTheme.typography.titleLarge)
-                    Text("Tippen Sie unten zwei Wörter an. Eigene Wörter mit Foto legen Sie unter „Bilder & Wörter“ an.")
+                    Text(
+                        du(
+                            "Tippe unten zwei Wörter an. Eigene Wörter mit Foto legst du unter „Bilder & Wörter“ an.",
+                            "Tippen Sie unten zwei Wörter an. Eigene Wörter mit Foto legen Sie unter „Bilder & Wörter“ an.",
+                        ),
+                    )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),

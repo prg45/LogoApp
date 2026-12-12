@@ -44,6 +44,7 @@ import de.logoapp.core.game.JudgingMode
 import de.logoapp.core.speech.ListenerStatus
 import de.logoapp.core.speech.SpeakerStatus
 import de.logoapp.core.ui.HoldToOpenButton
+import de.logoapp.core.ui.LocalShowLabels
 import de.logoapp.core.ui.LogoColors
 import de.logoapp.core.progress.ProgressStats
 import de.logoapp.core.ui.R as UiR
@@ -136,14 +137,16 @@ private fun GameTile(game: GameModule, index: Int, size: Dp, onClick: () -> Unit
                 contentDescription = null,
                 modifier = Modifier.weight(1f).aspectRatio(1f),
             )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                game.title,
-                style = if (size < 300.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                modifier = Modifier.fillMaxWidth().height(44.dp),
-            )
+            if (LocalShowLabels.current) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    game.title,
+                    style = if (size < 300.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                )
+            }
         }
     }
 }

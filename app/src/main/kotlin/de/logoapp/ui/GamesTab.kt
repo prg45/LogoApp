@@ -57,6 +57,7 @@ import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.Item
 import de.logoapp.core.ui.LogoColors
 import de.logoapp.core.ui.R as UiR
+import de.logoapp.core.ui.du
 
 /** Which games appear on the start screen, in which order, and with which words. */
 @Composable
@@ -71,7 +72,10 @@ internal fun GamesTab(
     val ordered = settings.arrange(GameRegistry.games) { it.id }
 
     Text(
-        "Legen Sie fest, welche Spiele Ihr Kind auf dem Startbildschirm sieht (und in welcher Reihenfolge) " +
+        du(
+            "Lege fest, welche Spiele dein Kind auf dem Startbildschirm sieht (und in welcher Reihenfolge) ",
+            "Legen Sie fest, welche Spiele Ihr Kind auf dem Startbildschirm sieht (und in welcher Reihenfolge) ",
+        ) +
             "und mit welchen Wörtern jedes Spiel spielt. Für jüngere Kinder eignen sich besonders " +
             "„Bildertafel“ und „Bilder-Kino“: Sie stellen keine Aufgaben.",
     )

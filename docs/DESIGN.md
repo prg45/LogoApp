@@ -322,6 +322,16 @@ teapot) and can be replaced by better illustrations later.
       area, searching for the word. Opening a video shows „Dieses Video nehmen“, which
       stores its id and title. Only YouTube and Google's cookie-consent pages can be opened
       there. No API key is needed.
+  - v0.6:
+    - Setting „Wörter unter den Bildern zeigen“ (on by default): off, the start screen and the
+      picture boards show pictures only (`LocalShowLabels` in `:core:ui`).
+    - The parent area says „du“ by default; „Sie“ can be chosen (`LocalInformal`, `du()`).
+    - YouTube subtitles are switched off: `cc_load_policy: 0`, and the captions module is
+      unloaded when the player is ready and whenever playback starts.
+    - Not done: downloading YouTube videos for offline use. YouTube offers no way for apps to
+      download videos; it would need an unofficial extractor (e.g. NewPipe Extractor, GPL-3.0),
+      breaks YouTube's terms of service, and YouTube regularly changes its site to stop such
+      tools. For offline use, a video file on the tablet can be chosen instead.
   - Word choice from progress (`PracticePlanner` in `:core:game`, difficulty in
     `:core:progress`; switch „Schwierige Wörter öfter üben“ in the parent area, on by default):
     - Per game, each word's last four rounds score 0 (first try), 0.5 (solved later) or

@@ -74,6 +74,7 @@ import de.logoapp.core.speech.ListenerStatus
 import de.logoapp.core.ui.LogoColors
 import kotlinx.coroutines.launch
 import kotlin.math.max
+import de.logoapp.core.ui.du
 
 /** Every word with its picture; tap one to change it, or add a new one. */
 @Composable
@@ -90,10 +91,16 @@ internal fun PicturesTab(app: AppViewModel, onEdit: (String?) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    "Tippen Sie auf ein Bild, um es durch ein Foto zu ersetzen oder das Wort zu ändern. " +
-                        "Fotos von echten Dingen aus dem Alltag Ihres Kindes (der eigene Becher, das Lieblingsauto) " +
-                        "sind oft leichter zu verstehen als Zeichnungen. Welche Wörter ein Spiel benutzt, " +
-                        "stellen Sie unter „Spiele“ ein.",
+                    du(
+                        "Tippe auf ein Bild, um es durch ein Foto zu ersetzen oder das Wort zu ändern. " +
+                            "Fotos von echten Dingen aus dem Alltag deines Kindes (der eigene Becher, das Lieblingsauto) " +
+                            "sind oft leichter zu verstehen als Zeichnungen. Welche Wörter ein Spiel benutzt, " +
+                            "stellst du unter „Spiele“ ein.",
+                        "Tippen Sie auf ein Bild, um es durch ein Foto zu ersetzen oder das Wort zu ändern. " +
+                            "Fotos von echten Dingen aus dem Alltag Ihres Kindes (der eigene Becher, das Lieblingsauto) " +
+                            "sind oft leichter zu verstehen als Zeichnungen. Welche Wörter ein Spiel benutzt, " +
+                            "stellen Sie unter „Spiele“ ein.",
+                    ),
                     modifier = Modifier.weight(1f),
                 )
                 Button(onClick = { onEdit(null) }) { Text("+ Neues Wort mit Foto") }

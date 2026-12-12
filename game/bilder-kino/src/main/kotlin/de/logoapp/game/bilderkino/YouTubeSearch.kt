@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import de.logoapp.core.ui.LogoColors
+import de.logoapp.core.ui.du
 
 /**
  * YouTube's mobile site inside the parent area, to find a video for [word]: search, open a video,
@@ -124,7 +125,10 @@ internal fun YouTubeSearch(word: String, onPick: (Video.YouTube) -> Unit, onCanc
                 val id = videoId
                 Text(
                     when {
-                        id == null -> "Suchen Sie ein Video und öffnen Sie es. Dann können Sie es hier für „$word“ übernehmen."
+                        id == null -> du(
+                            "Such ein Video und öffne es. Dann kannst du es hier für „$word“ übernehmen.",
+                            "Suchen Sie ein Video und öffnen Sie es. Dann können Sie es hier für „$word“ übernehmen.",
+                        )
                         title != null -> "Gewählt: $title"
                         else -> "Gewählt: Video $id"
                     },

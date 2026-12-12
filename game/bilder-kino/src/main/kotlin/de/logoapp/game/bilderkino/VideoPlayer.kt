@@ -278,18 +278,29 @@ private fun playerPage(videoId: String) = """
 <div id="player"></div>
 <script>
   var player;
+  // Subtitles: off, whatever the video or the tablet's caption setting asks for. YouTube loads
+  // them once the video plays, so this runs again on every start of playback.
+  function hideCaptions() {
+    try { player.unloadModule('captions'); } catch (ignored) {}
+    try { player.unloadModule('cc'); } catch (ignored) {}
+    try { player.setOption('captions', 'track', {}); } catch (ignored) {}
+  }
   function onYouTubeIframeAPIReady() {
     player = new YT.Player('player', {
       host: 'https://www.youtube-nocookie.com',
       videoId: '$videoId',
       width: '100%', height: '100%',
-      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, origin: '$ORIGIN' },
+      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0, origin: '$ORIGIN' },
       events: {
         onReady: function (e) {
+          hideCaptions();
           e.target.playVideo();
           setTimeout(function () { if (player.getPlayerState() !== 1) LogoApp.autoplayBlocked(); }, 4000);
         },
-        onStateChange: function (e) { LogoApp.state(e.data); },
+        onStateChange: function (e) {
+          if (e.data === 1) { hideCaptions(); setTimeout(hideCaptions, 1000); }
+          LogoApp.state(e.data);
+        },
         onError: function (e) { LogoApp.error(e.data); }
       }
     });

@@ -1,6 +1,9 @@
 package de.logoapp
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -18,6 +21,8 @@ import de.logoapp.core.progress.RoundRecord
 import de.logoapp.core.progress.SessionRecord
 import de.logoapp.core.speech.Speaker
 import de.logoapp.core.speech.SpeakerStatus
+import de.logoapp.core.ui.LocalInformal
+import de.logoapp.core.ui.LocalShowLabels
 import de.logoapp.core.ui.LogoTheme
 import de.logoapp.game.hoergenau.HoerGenauGame
 import de.logoapp.game.silbentrommel.SilbenTrommelGame
@@ -189,6 +194,48 @@ class ScreenshotTest {
 
     @Test
     fun bildertafel() = play(BildertafelGame)
+
+    /** With „Wörter unter den Bildern zeigen“ off, the start screen and the board show pictures only. */
+    @Test
+    fun withoutLabels() {
+        val app = AppViewModel(context)
+        compose.setContent {
+            LogoTheme { CompositionLocalProvider(LocalShowLabels provides false) { HomeScreen(app) } }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Bildertafel").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/home-no-labels.png")
+    }
+
+    @Test
+    fun boardWithoutLabels() {
+        val content = ContentRepository(context)
+        val set = BildertafelGame.wordSets(content.pack).first()
+        val session = GameSession(GameServices(content, SilentSpeaker()), set, rounds = 6)
+        shot("bildertafel-no-labels") {
+            CompositionLocalProvider(LocalShowLabels provides false) { BildertafelGame.Play(session, onFinish = {}, onQuit = {}) }
+        }
+        compose.onNodeWithText("Trinken").assertDoesNotExist()
+    }
+
+    /** The parent area says „du“ unless „Sie“ is chosen. */
+    @Test
+    fun parentAreaSaysDuByDefault() {
+        val app = AppViewModel(context)
+        compose.setContent {
+            val settings by app.settings.settings.collectAsState()
+            LogoTheme {
+                CompositionLocalProvider(LocalInformal provides settings.informal) {
+                    ParentScreen(app, initialTab = ParentTab.PICTURES)
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Tippe auf ein Bild", substring = true).assertExists()
+        compose.runOnIdle { app.settings.setInformal(false) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Tippen Sie auf ein Bild", substring = true).assertExists()
+    }
 
     @Test
     fun bilderKino() {

@@ -63,6 +63,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import de.logoapp.core.game.GameModule
+import de.logoapp.core.ui.du
 /** Pages of the parent area besides the four tabs. */
 sealed interface ParentPage {
     data object Tabs : ParentPage
@@ -231,21 +232,58 @@ private fun GeneralTab(app: AppViewModel) {
         }
         Text(
             "Wörter, die zuletzt schwerfielen, kommen öfter dran – höchstens in jeder zweiten " +
-                "Runde, und nie gleich zu Beginn, damit Ihr Kind viele Erfolge erlebt. Wörter, die " +
+                "Runde, und nie gleich zu Beginn, damit ${du("dein", "Ihr")} Kind viele Erfolge erlebt. Wörter, die " +
                 "sicher sitzen, kommen seltener. Ausgeschaltet kommen alle Wörter gleich oft dran. " +
                 "Runden im Modus „Nur üben“ zählen dafür nicht.",
             style = MaterialTheme.typography.bodyMedium,
         )
     }
 
+    Section("Darstellung") {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = settings.showLabels, onValueChange = app.settings::setShowLabels, role = Role.Switch),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Wörter unter den Bildern zeigen", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Switch(checked = settings.showLabels, onCheckedChange = null)
+        }
+        Text(
+            "Auf dem Startbildschirm und in „Bildertafel“ und „Bilder-Kino“. Kinder, die mit Schrift " +
+                "noch nichts anfangen können, kommen mit Bildern allein oft besser zurecht.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text("Anrede im Elternbereich", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+        for ((informal, label) in listOf(true to "Du", false to "Sie")) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = settings.informal == informal, onClick = { app.settings.setInformal(informal) }, role = Role.RadioButton),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = settings.informal == informal, onClick = null)
+                Text(label, Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+
     Section("Tipps") {
         Text(
-            "• Den Elternbereich öffnen Sie, indem Sie das Zahnrad auf dem Startbildschirm " +
-                "3 Sekunden gedrückt halten.\n" +
-                "• Unter „Spiele“ legen Sie fest, welche Spiele auf dem Startbildschirm erscheinen " +
-                "und mit welchen Wörtern jedes Spiel spielt. Unter „Bilder & Wörter“ können Sie Bilder " +
-                "durch eigene Fotos ersetzen und neue Wörter (z. B. „Oma“, „Kita“) hinzufügen.\n" +
-                "• Damit Ihr Kind die App nicht versehentlich verlässt, können Sie sie mit der " +
+            du(
+                "• Den Elternbereich öffnest du, indem du das Zahnrad auf dem Startbildschirm " +
+                    "3 Sekunden gedrückt hältst.\n" +
+                    "• Unter „Spiele“ legst du fest, welche Spiele auf dem Startbildschirm erscheinen " +
+                    "und mit welchen Wörtern jedes Spiel spielt. Unter „Bilder & Wörter“ kannst du Bilder " +
+                    "durch eigene Fotos ersetzen und neue Wörter (z. B. „Oma“, „Kita“) hinzufügen.\n" +
+                    "• Damit dein Kind die App nicht versehentlich verlässt, kannst du sie mit der ",
+                "• Den Elternbereich öffnen Sie, indem Sie das Zahnrad auf dem Startbildschirm " +
+                    "3 Sekunden gedrückt halten.\n" +
+                    "• Unter „Spiele“ legen Sie fest, welche Spiele auf dem Startbildschirm erscheinen " +
+                    "und mit welchen Wörtern jedes Spiel spielt. Unter „Bilder & Wörter“ können Sie Bilder " +
+                    "durch eigene Fotos ersetzen und neue Wörter (z. B. „Oma“, „Kita“) hinzufügen.\n" +
+                    "• Damit Ihr Kind die App nicht versehentlich verlässt, können Sie sie mit der ",
+            ) +
                 "Android-Funktion „App anheften“ (Einstellungen › Sicherheit) festhalten. Zum " +
                 "Fotografieren im Elternbereich das Anheften vorher lösen.\n" +
                 "• Spracherkennung, Fotos und Fortschritt bleiben auf dem Tablet. Nur YouTube-Videos " +
@@ -291,7 +329,7 @@ private fun ListeningSettings(app: AppViewModel) {
     }
     Text(
         "Hinweis: Die Spracherkennung ist für Erwachsenenstimmen gemacht und irrt sich bei Kindern öfter. " +
-            "Sie hört nur auf die Wörter des Spiels; Aufnahmen werden nicht gespeichert.",
+            "Sie hört nur auf die Wörter des Spiels; Aufnahmen werden nicht gespeichert.", // „Sie“ = die Spracherkennung
         style = MaterialTheme.typography.bodyMedium,
     )
     Text(
