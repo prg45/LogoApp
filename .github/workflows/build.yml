@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # to publish the APK as a release (only on pushes to main)
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -36,11 +40,27 @@ jobs:
             exit 1
           fi
 
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "LogoApp-build-${{ github.run_number }}.apk"
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: LogoApp-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: LogoApp-build-${{ github.run_number }}.apk
+
+      # Every build of main replaces the release "Neueste Version" on the repository's front page.
+      - name: Publish APK as release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest "LogoApp-build-${{ github.run_number }}.apk" \
+            --target "${{ github.sha }}" \
+            --title "Neueste Version (Build ${{ github.run_number }})" \
+            --notes "Automatisch gebaut aus dem Stand ${GITHUB_SHA::12} von main. Installation: APK auf das Tablet laden und öffnen (Installation aus dieser Quelle erlauben)." \
+            --latest
 
       - name: Upload screenshots
         if: always()

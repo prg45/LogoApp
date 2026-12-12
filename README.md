@@ -18,10 +18,12 @@ Design, plans and decisions: [`docs/DESIGN.md`](docs/DESIGN.md).
 Picture credits: [`docs/ASSETS.md`](docs/ASSETS.md).
 
 ## Install on a tablet
-1. Open the latest successful run under **Actions › Build** in this repository and
-   download the artifact `LogoApp-debug-apk`.
-2. Copy `app-debug.apk` to the tablet and open it there (allow installing apps from
-   this source when asked).
+1. Open **[Releases › Neueste Version](../../releases/latest)** (also linked on the right-hand
+   side of the repository's front page) and download `LogoApp-build-….apk`. Every push to
+   `main` replaces it with a fresh build. (Each build is also available as an artifact at
+   the bottom of its run under **Actions › Build**; that needs a GitHub login.)
+2. Open the APK on the tablet, e.g. directly in the tablet's browser (allow installing
+   apps from this source when asked).
 3. Make sure a German text-to-speech voice is installed. The parent area
    (hold the gear on the start screen for 3 seconds) checks this.
 
