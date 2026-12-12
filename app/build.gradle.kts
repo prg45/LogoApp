@@ -14,7 +14,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.2.0"
+        versionName = "0.3.0"
 
         // Tablets use ARM processors; leaving out x86 keeps the APK about 20 MB smaller.
         ndk {

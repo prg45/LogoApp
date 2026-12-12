@@ -16,7 +16,7 @@ class SilbenLogicTest {
     @Test
     fun plansRequestedNumberWithoutBackToBackRepeats() {
         repeat(100) { seed ->
-            val plan = SilbenLogic.plan(items, 10, Random(seed))
+            val plan = SilbenLogic.plan(items, 10, random = Random(seed))
             assertEquals(10, plan.size)
             plan.zipWithNext().forEach { (a, b) -> assertNotEquals(a, b) }
         }
@@ -24,7 +24,7 @@ class SilbenLogicTest {
 
     @Test
     fun usesEveryWordBeforeRepeating() {
-        val plan = SilbenLogic.plan(items, 3, Random(5))
+        val plan = SilbenLogic.plan(items, 3, random = Random(5))
         assertEquals(items.toSet(), plan.toSet())
     }
 

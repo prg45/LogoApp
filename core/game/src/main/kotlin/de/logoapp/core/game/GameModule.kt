@@ -62,6 +62,8 @@ class GameSession(
     val wordSet: WordSet,
     val rounds: Int,
     val judging: JudgingMode = JudgingMode.AUTOMATIC,
+    /** What the child found hard before; used to choose the words (see [PracticePlanner]). */
+    val practice: Practice = Practice.NONE,
 ) {
     val content: ContentRepository get() = services.content
     val speaker: Speaker get() = services.speaker
@@ -75,7 +77,12 @@ data class RoundResult(
     val solved: Boolean,
 )
 
-data class SessionResult(val gameId: String, val rounds: List<RoundResult>) {
+data class SessionResult(
+    val gameId: String,
+    val rounds: List<RoundResult>,
+    /** False if every answer was accepted without judging (mode „Nur üben“). */
+    val judged: Boolean = true,
+) {
     /** Every finished round earns a star: effort counts. */
     val stars: Int get() = rounds.size
     val firstTryCorrect: Int get() = rounds.count { it.solved && it.attempts == 1 }

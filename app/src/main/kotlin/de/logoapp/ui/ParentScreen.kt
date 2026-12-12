@@ -28,6 +28,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -120,6 +122,29 @@ fun ParentScreen(app: AppViewModel) {
                         )
                     }
                 }
+            }
+
+            Section("Wortauswahl") {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.practiceHardWords,
+                            onValueChange = { app.settings.setPracticeHardWords(it) },
+                            role = Role.Switch,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Schwierige Wörter öfter üben", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Switch(checked = settings.practiceHardWords, onCheckedChange = null)
+                }
+                Text(
+                    "Wörter, die zuletzt schwerfielen, kommen öfter dran – höchstens in jeder zweiten " +
+                        "Runde, und nie gleich zu Beginn, damit Ihr Kind viele Erfolge erlebt. Wörter, die " +
+                        "sicher sitzen, kommen seltener. Ausgeschaltet kommen alle Wörter gleich oft dran. " +
+                        "Runden im Modus „Nur üben“ zählen dafür nicht.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
 
             for (game in GameRegistry.games) {

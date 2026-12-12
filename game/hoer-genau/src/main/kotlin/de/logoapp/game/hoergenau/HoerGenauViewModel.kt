@@ -28,7 +28,7 @@ data class HoerGenauState(
 class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
 
     private val pack = session.content.pack
-    private val rounds = RoundPlanner.plan(pack.pairsOf(session.wordSet), session.rounds)
+    private val rounds = RoundPlanner.plan(pack.pairsOf(session.wordSet), session.rounds, session.practice)
     private val speaker = session.speaker
 
     private val _state = MutableStateFlow(HoerGenauState(totalRounds = rounds.size))

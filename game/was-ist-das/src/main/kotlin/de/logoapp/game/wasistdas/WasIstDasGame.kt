@@ -28,6 +28,7 @@ import de.logoapp.core.game.Capability
 import de.logoapp.core.game.GameModule
 import de.logoapp.core.game.GameScaffold
 import de.logoapp.core.game.GameSession
+import de.logoapp.core.game.JudgingMode
 import de.logoapp.core.game.SessionResult
 import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.WordSet
@@ -57,7 +58,7 @@ object WasIstDasGame : GameModule {
         val state by vm.state.collectAsStateWithLifecycle()
 
         LaunchedEffect(state.finished) {
-            if (state.finished) onFinish(SessionResult(id, vm.results.toList()))
+            if (state.finished) onFinish(SessionResult(id, vm.results.toList(), judged = session.judging != JudgingMode.PRACTICE))
         }
 
         GameScaffold(

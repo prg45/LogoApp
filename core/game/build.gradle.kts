@@ -36,4 +36,5 @@ dependencies {
     api(libs.kotlinx.coroutines.android)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+    testImplementation(libs.junit)
 }

@@ -3,6 +3,8 @@ package de.logoapp.game.wasistdas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.logoapp.core.game.GameSession
+import de.logoapp.core.game.Practice
+import de.logoapp.core.game.PracticePlanner
 import de.logoapp.core.game.RoundResult
 import de.logoapp.core.model.Item
 import kotlinx.coroutines.CompletableDeferred
@@ -30,7 +32,7 @@ data class WasIstDasState(
 class WasIstDasViewModel(private val session: GameSession) : ViewModel(), RoundUi {
 
     private val pack = session.content.pack
-    private val items = plan(pack.itemsOf(session.wordSet), session.rounds)
+    private val items = plan(pack.itemsOf(session.wordSet), session.rounds, session.practice)
 
     private val _state = MutableStateFlow(WasIstDasState(totalRounds = items.size))
     val state: StateFlow<WasIstDasState> = _state.asStateFlow()
@@ -89,17 +91,7 @@ class WasIstDasViewModel(private val session: GameSession) : ViewModel(), RoundU
         /** Other words the recogniser may choose from, so that it does not hear the target in every noise. */
         const val DISTRACTORS = 3
 
-        fun plan(items: List<Item>, count: Int, random: Random = Random): List<Item> {
-            require(items.isNotEmpty()) { "No words to play with" }
-            val result = mutableListOf<Item>()
-            while (result.size < count) {
-                var order = items.shuffled(random)
-                if (result.isNotEmpty() && order.size > 1 && order.first() == result.last()) {
-                    order = order.drop(1) + order.first()
-                }
-                result += order.take(count - result.size)
-            }
-            return result
-        }
+        fun plan(items: List<Item>, count: Int, practice: Practice = Practice.NONE, random: Random = Random): List<Item> =
+            PracticePlanner.plan(items.map { PracticePlanner.Candidate(it, it.id) }, count, practice, random)
     }
 }

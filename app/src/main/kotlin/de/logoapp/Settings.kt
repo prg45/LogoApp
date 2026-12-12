@@ -10,6 +10,8 @@ data class AppSettings(
     val roundsPerGame: Int = 6,
     val speechRate: Float = 0.85f,
     val judging: JudgingMode = JudgingMode.AUTOMATIC,
+    /** Choose words the child found hard more often (from the saved progress). */
+    val practiceHardWords: Boolean = true,
     /** Selected word set per game id; missing means the game's default. */
     val wordSets: Map<String, String> = emptyMap(),
 )
@@ -26,6 +28,7 @@ class SettingsStore(context: Context) {
         speechRate = prefs.getFloat(KEY_RATE, 0.85f),
         judging = prefs.getString(KEY_JUDGING, null)
             ?.let { name -> JudgingMode.entries.firstOrNull { it.name == name } } ?: JudgingMode.AUTOMATIC,
+        practiceHardWords = prefs.getBoolean(KEY_PRACTICE_HARD, true),
         wordSets = prefs.all.filterKeys { it.startsWith(PREFIX_SET) }
             .mapNotNull { (k, v) -> (v as? String)?.let { k.removePrefix(PREFIX_SET) to it } }
             .toMap(),
@@ -34,6 +37,7 @@ class SettingsStore(context: Context) {
     fun setRounds(rounds: Int) = update { prefs.edit().putInt(KEY_ROUNDS, rounds).apply() }
     fun setSpeechRate(rate: Float) = update { prefs.edit().putFloat(KEY_RATE, rate).apply() }
     fun setJudging(mode: JudgingMode) = update { prefs.edit().putString(KEY_JUDGING, mode.name).apply() }
+    fun setPracticeHardWords(on: Boolean) = update { prefs.edit().putBoolean(KEY_PRACTICE_HARD, on).apply() }
     fun setWordSet(gameId: String, setId: String) =
         update { prefs.edit().putString(PREFIX_SET + gameId, setId).apply() }
 
@@ -46,6 +50,7 @@ class SettingsStore(context: Context) {
         const val KEY_ROUNDS = "rounds"
         const val KEY_RATE = "speech_rate"
         const val KEY_JUDGING = "judging"
+        const val KEY_PRACTICE_HARD = "practice_hard_words"
         const val PREFIX_SET = "word_set."
     }
 }

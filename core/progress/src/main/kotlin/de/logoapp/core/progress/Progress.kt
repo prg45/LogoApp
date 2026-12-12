@@ -12,6 +12,8 @@ data class SessionRecord(
     val rounds: List<RoundRecord>,
     /** True if the child played all planned rounds. */
     val completed: Boolean = true,
+    /** False if every answer was accepted (mode „Nur üben“): such sessions say nothing about difficulty. */
+    val judged: Boolean = true,
 ) {
     /** Every round played earns a star. */
     val stars: Int get() = rounds.size

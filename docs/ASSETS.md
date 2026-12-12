@@ -11,7 +11,11 @@ The **pictures** come from third parties and keep their own licences:
 | German speech model `vosk-model-small-de-0.15` (downloaded at build time, not stored in the repository; ends up in the APK's assets) | [Vosk / Alpha Cephei](https://alphacephei.com/vosk/models) | Apache 2.0 (its `COPYING` file is included in the APK) |
 
 Changes: the SVG originals were rendered to PNG (384 × 384 px, transparent background).
-No other changes were made. The credit is also shown in the app (parent area › „Über diese App“).
+One picture was changed: `nase.png` is the Twemoji face 👦🏼 (U+1F466 U+1F3FC) with the small
+nose replaced by a larger drawn nose and the mouth moved down a little, so that the picture
+clearly means „Nase“ (the Twemoji nose 👃 on its own looked strange). Its source is
+`docs/art/nase.svg`; it is licensed under CC BY 4.0 like the original. No other changes were
+made. The credit is also shown in the app (parent area › „Über diese App“).
 
 ## Rules for new assets
 The repository is public, so every new picture or recording must allow redistribution

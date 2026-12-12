@@ -1,5 +1,7 @@
 package de.logoapp.game.hoergenau
 
+import de.logoapp.core.game.Practice
+import de.logoapp.core.game.PracticePlanner
 import de.logoapp.core.model.Item
 import kotlin.random.Random
 
@@ -10,29 +12,27 @@ data class Round(val left: Item, val right: Item, val target: Item) {
 
 object RoundPlanner {
     /**
-     * Plans [count] rounds from [pairs]. Every pair is used before any pair repeats,
-     * both words of a pair are asked about equally often, and the position of the
-     * right answer (left/right) is random.
+     * Plans [count] rounds from [pairs]. Either word of a pair can be the one asked for;
+     * words the child found hard come more often (see [PracticePlanner]). The same pair
+     * never comes twice in a row, and the position of the right answer is random.
      */
-    fun plan(pairs: List<Pair<Item, Item>>, count: Int, random: Random = Random): List<Round> {
+    fun plan(
+        pairs: List<Pair<Item, Item>>,
+        count: Int,
+        practice: Practice = Practice.NONE,
+        random: Random = Random,
+    ): List<Round> {
         require(pairs.isNotEmpty()) { "No minimal pairs to play with" }
-        val rounds = mutableListOf<Round>()
-        // Ask about the first word of each pair in one pass and about the second in the next.
-        var askFirst = random.nextBoolean()
-        while (rounds.size < count) {
-            var order = pairs.shuffled(random)
-            // Avoid playing the same pair twice in a row across passes.
-            if (rounds.isNotEmpty() && order.size > 1 && order.first().toList().contains(rounds.last().target)) {
-                order = order.drop(1) + order.first()
-            }
-            for ((a, b) in order) {
-                if (rounds.size == count) break
-                val target = if (askFirst) a else b
-                val (left, right) = if (random.nextBoolean()) a to b else b to a
-                rounds += Round(left, right, target)
-            }
-            askFirst = !askFirst
+        val candidates = pairs.flatMap { (a, b) ->
+            val group = "${a.id}|${b.id}"
+            listOf(
+                PracticePlanner.Candidate(Triple(a, b, a), a.id, group),
+                PracticePlanner.Candidate(Triple(a, b, b), b.id, group),
+            )
         }
-        return rounds
+        return PracticePlanner.plan(candidates, count, practice, random).map { (a, b, target) ->
+            val (left, right) = if (random.nextBoolean()) a to b else b to a
+            Round(left, right, target)
+        }
     }
 }

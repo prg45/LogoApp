@@ -8,6 +8,8 @@ import de.logoapp.core.content.ContentRepository
 import de.logoapp.core.game.GameModule
 import de.logoapp.core.game.GameServices
 import de.logoapp.core.game.GameSession
+import de.logoapp.core.game.Practice
+import de.logoapp.core.progress.PracticeStats
 import de.logoapp.core.game.SessionResult
 import de.logoapp.core.model.WordSet
 import de.logoapp.core.progress.ProgressStore
@@ -62,9 +64,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         speaker.rate = settings.settings.value.speechRate
         sessionStartedAt = System.currentTimeMillis()
         val s = settings.settings.value
-        val session = GameSession(services, set, s.roundsPerGame, s.judging)
+        val session = GameSession(services, set, s.roundsPerGame, s.judging, practiceFor(game))
         _screen.value = Screen.Playing(game, session, owner)
         previous?.clear()
+    }
+
+    /** What the child found hard in [game] before, unless the adult switched this off. */
+    private fun practiceFor(game: GameModule): Practice {
+        if (!settings.settings.value.practiceHardWords) return Practice.NONE
+        val needs = PracticeStats.needs(progress.sessions.value, game.id)
+        return Practice(
+            difficulty = needs.mapValues { it.value.difficulty },
+            mastered = needs.filterValues { it.mastered }.keys,
+        )
     }
 
     fun finish(game: GameModule, result: SessionResult) {
@@ -75,6 +87,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 wordSetId = set,
                 startedAt = sessionStartedAt,
                 rounds = result.rounds.map { RoundRecord(it.itemId, it.attempts, it.solved) },
+                judged = result.judged,
             ),
         )
         _screen.value = Screen.Celebrate(game, result)

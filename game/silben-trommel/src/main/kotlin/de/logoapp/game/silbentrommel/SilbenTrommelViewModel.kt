@@ -33,7 +33,7 @@ data class SilbenState(
 
 class SilbenTrommelViewModel(private val session: GameSession) : ViewModel() {
 
-    private val words = SilbenLogic.plan(session.content.pack.itemsOf(session.wordSet), session.rounds)
+    private val words = SilbenLogic.plan(session.content.pack.itemsOf(session.wordSet), session.rounds, session.practice)
     private val speaker = session.speaker
 
     private val _state = MutableStateFlow(SilbenState(totalRounds = words.size))

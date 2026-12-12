@@ -20,7 +20,7 @@ class RoundPlannerTest {
     @Test
     fun plansRequestedNumberOfRoundsWithValidTargets() {
         repeat(50) { seed ->
-            val rounds = RoundPlanner.plan(pairs, 8, Random(seed))
+            val rounds = RoundPlanner.plan(pairs, 8, random = Random(seed))
             assertEquals(8, rounds.size)
             for (r in rounds) {
                 assertTrue(r.target == r.left || r.target == r.right)
@@ -31,19 +31,17 @@ class RoundPlannerTest {
     }
 
     @Test
-    fun usesEveryPairBeforeRepeatingAndBalancesTargets() {
-        val rounds = RoundPlanner.plan(pairs, 6, Random(1))
-        val firstPass = rounds.take(3).map { setOf(it.left, it.right) }.toSet()
-        assertEquals(3, firstPass.size)
-        // Second pass asks for the other word of each pair.
-        val targets = rounds.map { it.target.id }.toSet()
-        assertEquals(6, targets.size)
+    fun withoutHistoryEveryWordIsAskedForOnce() {
+        repeat(50) { seed ->
+            val rounds = RoundPlanner.plan(pairs, 6, random = Random(seed))
+            assertEquals(6, rounds.map { it.target.id }.toSet().size)
+        }
     }
 
     @Test
     fun neverRepeatsAPairBackToBackAcrossPasses() {
         repeat(100) { seed ->
-            val rounds = RoundPlanner.plan(pairs, 12, Random(seed))
+            val rounds = RoundPlanner.plan(pairs, 12, random = Random(seed))
             rounds.zipWithNext().forEach { (x, y) ->
                 assertNotEquals(setOf(x.left, x.right), setOf(y.left, y.right))
             }
@@ -52,7 +50,7 @@ class RoundPlannerTest {
 
     @Test
     fun worksWithASinglePair() {
-        val rounds = RoundPlanner.plan(pairs.take(1), 4, Random(3))
+        val rounds = RoundPlanner.plan(pairs.take(1), 4, random = Random(3))
         assertEquals(4, rounds.size)
         assertEquals(2, rounds.map { it.target }.toSet().size)
     }

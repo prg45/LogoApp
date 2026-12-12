@@ -271,9 +271,19 @@ teapot) and can be replaced by better illustrations later.
     screen shows the child's star collection. The parent area shows figures per
     game, words that are still hard, the last sessions, and a delete button.
   - CI publishes every build of `main` as the release „Neueste Version“.
+  - Word choice from progress (`PracticePlanner` in `:core:game`, difficulty in
+    `:core:progress`; switch „Schwierige Wörter öfter üben“ in the parent area, on by default):
+    - Per game, each word's last four rounds score 0 (first try), 0.5 (solved later) or
+      1 (not solved); the recency-weighted average (1, 0.6, 0.4, 0.25) is its difficulty.
+      Sessions in mode „Nur üben“ are skipped.
+    - Chance of a word: 1 + 4 × difficulty; words never played 1.2; mastered words
+      (at least 3 rounds, recently always first try) 0.5.
+    - Sessions stay winnable: at most half of the rounds are hard words (difficulty ≥ 0.5),
+      the first round is never one, a hard word comes at most twice per session, and
+      never in two neighbouring rounds. The same word or pair never comes twice in a row.
+    - With the switch off, or without history, all words come equally often.
 - **Next:** testing with real children's voices (with an adult judging in parallel);
-  more words and pairs; human recordings for the syllables; using the stored progress
-  to choose words (more practice for words that are still hard).
+  more words and pairs; human recordings for the syllables.
 - **Known limitations:**
   - Speech output depends on the tablet's German voice.
   - Isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may
