@@ -576,6 +576,23 @@
       ]
     },
     {
+      "id": "spinne",
+      "word": "Spinne",
+      "syllables": [
+        "Spin",
+        "ne"
+      ],
+      "image": "images/spinne.png",
+      "category": "tiere",
+      "article": "die",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "initial"
+        }
+      ]
+    },
+    {
       "id": "trinken",
       "word": "Trinken",
       "syllables": [
@@ -846,7 +863,8 @@
         "erdbeere",
         "schildkroete",
         "pinguin",
-        "schmetterling"
+        "schmetterling",
+        "spinne"
       ],
       "games": [
         "silben-trommel"
@@ -881,7 +899,8 @@
         "auto",
         "sonne",
         "tiger",
-        "schnecke"
+        "schnecke",
+        "spinne"
       ],
       "games": [
         "silben-trommel"
@@ -928,7 +947,8 @@
         "erdbeere",
         "schildkroete",
         "pinguin",
-        "schmetterling"
+        "schmetterling",
+        "spinne"
       ],
       "games": [
         "was-ist-das"
@@ -952,7 +972,8 @@
         "krokodil",
         "schildkroete",
         "pinguin",
-        "schmetterling"
+        "schmetterling",
+        "spinne"
       ],
       "games": [
         "was-ist-das"
@@ -1014,7 +1035,8 @@
         "pinguin",
         "schildkroete",
         "schnecke",
-        "schmetterling"
+        "schmetterling",
+        "spinne"
       ],
       "games": [
         "bildertafel",
@@ -1093,6 +1115,7 @@
         "schildkroete",
         "pinguin",
         "schmetterling",
+        "spinne",
         "trinken",
         "essen",
         "toilette",
@@ -1122,7 +1145,8 @@
         "schnecke",
         "hubschrauber",
         "schildkroete",
-        "schmetterling"
+        "schmetterling",
+        "spinne"
       ],
       "games": [
         "was-ist-das"

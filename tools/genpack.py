@@ -39,6 +39,7 @@ erdbeere|Erdbeere|die|Erd-bee-re|essen|
 schildkroete|Schildkröte|die|Schild-krö-te|tiere|sch:initial
 pinguin|Pinguin|der|Pin-gu-in|tiere|
 schmetterling|Schmetterling|der|Schmet-ter-ling|tiere|sch:initial
+spinne|Spinne|die|Spin-ne|tiere|sch:initial
 trinken|Trinken|-|Trin-ken|alltag|
 essen|Essen|-|Es-sen|alltag|
 toilette|Toilette|die|Toi-let-te|alltag|
@@ -76,7 +77,7 @@ ids = lambda xs: [i["id"] for i in xs]
 of = lambda *cats: ids(i for i in items if i["category"] in cats)
 TAFEL = ["bildertafel", "bilder-kino"]
 KINO_TIERE = ["katze", "hund", "kuh", "maus", "hase", "fisch", "tiger", "elefant", "giraffe",
-              "krokodil", "pinguin", "schildkroete", "schnecke", "schmetterling"]
+              "krokodil", "pinguin", "schildkroete", "schnecke", "schmetterling", "spinne"]
 sets = [
   {"id": "paare-alle", "title": "Alle Wortpaare", "pairs": [p["id"] for p in pairs]},
   {"id": "paare-k-t", "title": "k – t (Kanne / Tanne)", "pairs": pid(["k–t"])},

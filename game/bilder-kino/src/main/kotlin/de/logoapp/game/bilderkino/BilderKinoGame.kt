@@ -116,6 +116,7 @@ object BilderKinoGame : GameModule {
         val store = remember { VideoStore(context) }
         val videos by store.videos.collectAsStateWithLifecycle()
         var linkFor by remember { mutableStateOf<Item?>(null) }
+        var searchFor by remember { mutableStateOf<Item?>(null) }
         var fileFor by remember { mutableStateOf<Item?>(null) }
         var preview by remember { mutableStateOf<Video?>(null) }
 
@@ -131,7 +132,8 @@ object BilderKinoGame : GameModule {
         }
 
         Text(
-            "Zu jedem Bild kann ein Video gehören: ein YouTube-Video (braucht Internet) oder ein Video, " +
+            "Zu jedem Bild kann ein Video gehören: ein YouTube-Video (braucht Internet; über „YouTube durchsuchen“ " +
+                "finden oder als Link aus der YouTube-App einfügen) oder ein Video, " +
                 "das auf dem Tablet gespeichert ist (z. B. selbst gefilmt; geht ohne Internet). " +
                 "YouTube-Videos laufen im eingebetteten YouTube-Player; manche Videos erlauben das nicht, " +
                 "und vor manchen zeigt YouTube Werbung (die dann ganz durchläuft, weil Tippen im Video gesperrt ist). " +
@@ -160,7 +162,8 @@ object BilderKinoGame : GameModule {
                         color = LogoColors.Muted,
                     )
                 }
-                OutlinedButton(onClick = { linkFor = item }) { Text("YouTube-Link") }
+                OutlinedButton(onClick = { searchFor = item }) { Text("YouTube durchsuchen") }
+                OutlinedButton(onClick = { linkFor = item }) { Text("Link einfügen") }
                 OutlinedButton(onClick = { fileFor = item; pickFile.launch(arrayOf("video/*")) }) { Text("Video vom Tablet") }
                 if (video != null) {
                     TextButton(onClick = { preview = video }) { Text("Testen") }
@@ -176,6 +179,18 @@ object BilderKinoGame : GameModule {
                 onDismiss = { linkFor = null },
                 onSave = { id -> store.set(item.id, Video.YouTube(id)); linkFor = null },
             )
+        }
+        searchFor?.let { item ->
+            Dialog(
+                onDismissRequest = { searchFor = null },
+                properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false),
+            ) {
+                YouTubeSearch(
+                    word = item.word,
+                    onPick = { video -> store.set(item.id, video); searchFor = null },
+                    onCancel = { searchFor = null },
+                )
+            }
         }
         preview?.let { video ->
             Dialog(onDismissRequest = { preview = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {

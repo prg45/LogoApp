@@ -49,6 +49,9 @@ object WasIstDasGame : GameModule {
     override val icon = UiR.drawable.emoji_mic
     override val requires = setOf(Capability.SPEECH_OUTPUT, Capability.MICROPHONE)
 
+    /** Word pairs tell the game which mix-ups to listen for („Das klang wie Tanne“). */
+    override val usesPairs = true
+
     override fun wordSets(pack: ContentPack): List<WordSet> =
         pack.wordSets.filter { it.items.isNotEmpty() && it.isFor(id) }
 

@@ -55,4 +55,29 @@ class CustomizationTest {
         // Hyphens that do not spell the word are ignored.
         assertEquals(listOf("Banane"), Customization.syllablesOf("Ba-na", "Banane"))
     }
+
+    @Test
+    fun pairsCanBeRemovedAddedAndGoWithTheirWords() {
+        val withPair = pack.copy(
+            items = pack.items + Item("tanne", "Tanne", Article.DIE, listOf("Tan", "ne"), "images/tanne.png", "natur"),
+            minimalPairs = listOf(MinimalPair("kanne-tanne", "kanne", "tanne", "k–t")),
+            wordSets = listOf(WordSet("paare", "Paare", pairs = listOf("kanne-tanne"))),
+        )
+        val removed = Customization(removedPairs = setOf("kanne-tanne")).applyTo(withPair)
+        assertTrue(removed.minimalPairs.isEmpty())
+        assertTrue("presets no longer offer a removed pair", removed.wordSets.single().pairs.isEmpty())
+
+        assertNull("an existing pair is not added twice, in either order", Customization.pairId(withPair, "tanne", "kanne"))
+        assertNull(Customization.pairId(withPair, "ball", "ball"))
+        val id = Customization.pairId(withPair, "ball", "kanne")!!
+        val own = Item("eigen-1", "Oma", null, listOf("O", "ma"), "user:photos/o.jpg", Customization.OWN_CATEGORY)
+        val custom = Customization(
+            added = listOf(own),
+            addedPairs = listOf(MinimalPair(id, "ball", "kanne", ""), MinimalPair("oma-kanne", "eigen-1", "kanne", "")),
+        )
+        assertEquals(listOf("kanne-tanne", id, "oma-kanne"), custom.applyTo(withPair).minimalPairs.map { it.id })
+        val ownDeleted = custom.copy(added = emptyList()).applyTo(withPair)
+        assertEquals("a pair with a deleted word disappears", listOf("kanne-tanne", id), ownDeleted.minimalPairs.map { it.id })
+        assertEquals(listOf("tanne", "ball"), ownDeleted.partnersOf("kanne").map { it.id })
+    }
 }

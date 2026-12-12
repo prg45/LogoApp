@@ -47,13 +47,14 @@ class WasIstDasViewModel(private val session: GameSession) : ViewModel(), RoundU
                 _state.update { it.copy(item = item, heard = null, correct = false) }
                 delay(400)
                 val others = pack.itemsOf(session.wordSet) - item
-                results += round.play(
+                val result = round.play(
                     item = item,
                     partners = pack.partnersOf(item.id),
                     distractors = others.shuffled().take(DISTRACTORS),
                     firstRound = index == 0,
                 )
-                _state.update { it.copy(stars = it.stars + 1) }
+                results += result
+                if (result.solved) _state.update { it.copy(stars = it.stars + 1) }
                 delay(500)
             }
             _state.update { it.copy(finished = true) }

@@ -101,7 +101,6 @@ class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
             // Show the answer instead of letting the child guess on and on.
             mark(round, round.target, CardState.CORRECT, others = CardState.DIMMED)
             results += RoundResult(round.target.id, attempts, solved = false)
-            _state.update { it.copy(stars = it.stars + 1) }
             speaker.say("${Phrases.encourage()} Hier ist ${round.target.withArticle}.")
             delay(600)
             next()

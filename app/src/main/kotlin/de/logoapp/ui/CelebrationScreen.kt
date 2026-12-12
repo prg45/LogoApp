@@ -33,8 +33,11 @@ fun CelebrationScreen(app: AppViewModel, result: SessionResult) {
         val stars = result.stars
         val total = ProgressStats.totalStars(app.progress.sessions.value)
         app.speaker.say(
-            "Super gemacht! Du hast $stars ${if (stars == 1) "Stern" else "Sterne"} gesammelt. " +
-                "Jetzt hast du schon $total Sterne!",
+            when (stars) {
+                0 -> "Schön, dass du mitgespielt hast! Beim nächsten Mal sammeln wir Sterne."
+                else -> "Super gemacht! Du hast $stars ${if (stars == 1) "Stern" else "Sterne"} gesammelt. " +
+                    "Jetzt hast du schon $total ${if (total == 1) "Stern" else "Sterne"}!"
+            },
         )
     }
     Column(

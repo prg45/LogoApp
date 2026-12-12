@@ -59,7 +59,8 @@ class NamingRound(
             JudgingMode.ADULT -> adult(item)
             JudgingMode.PRACTICE -> practice(item)
         }
-        ui.show(Phase.DONE)
+        // Only a solved round ends with the green frame; otherwise the picture just changes.
+        ui.show(if (solved) Phase.DONE else Phase.TALKING)
         return RoundResult(item.id, attempts.coerceAtLeast(1), solved)
     }
 
@@ -75,8 +76,9 @@ class NamingRound(
 
     private suspend fun automatic(item: Item, partners: List<Item>, distractors: List<Item>) {
         val listener = listener ?: return adult(item)
-        val confusions = partners.map { it.word }
-        val expected = listOf(item.word) + confusions + distractors.map { it.word }
+        // Own words may be missing from the recogniser's vocabulary; it can only listen for known ones.
+        val confusions = partners.map { it.word }.filter(listener::knows)
+        val expected = listOf(item.word) + confusions + distractors.map { it.word }.filter(listener::knows)
         var silences = 0
         while (true) {
             ui.show(Phase.LISTENING)
@@ -112,17 +114,13 @@ class NamingRound(
                     }
                 }
             }
-            // Out of attempts: say the word and let the child repeat it once.
+            // Out of attempts: say the word and let the child repeat it once. Repeating is
+            // acknowledged, but the round counts as not solved (no star, no green frame).
             say("Das ist ${item.withArticle}. Sag mal: ${item.word}!")
             ui.show(Phase.LISTENING)
             val last = listener.listen(expected)
             ui.show(Phase.TALKING, heard = describe(last))
-            if (Judge.judge(last, item.word, confusions) == Judgement.Correct) {
-                solved = true
-                say("${Phrases.praise()} ${item.word}!")
-            } else {
-                say("Gut gemacht!")
-            }
+            close(item, repeated = Judge.judge(last, item.word, confusions) == Judgement.Correct)
             return
         }
     }
@@ -137,7 +135,13 @@ class NamingRound(
             if (attempts < MAX_ATTEMPTS) {
                 say("Hör mal: ${item.word}. Jetzt du!")
             } else {
-                say("Das ist ${item.withArticle}. Sag mal: ${item.word}! Gut gemacht!")
+                // As in automatic mode: say the word, the child repeats, the adult taps
+                // ✓ (repeated) or ↻ (not this time).
+                say("Das ist ${item.withArticle}. Sag mal: ${item.word}!")
+                ui.show(Phase.WAITING_FOR_ADULT)
+                val repeated = ui.awaitAdult(allowAgain = true) == AdultAnswer.RIGHT
+                ui.show(Phase.TALKING)
+                close(item, repeated)
                 return
             }
         }
@@ -156,6 +160,11 @@ class NamingRound(
         solved = true
         ui.show(Phase.DONE)
         say("${Phrases.praise(random)} Das ist ${item.withArticle}.")
+    }
+
+    /** End of a round the child did not solve: the answer is said once more, calmly. */
+    private suspend fun close(item: Item, repeated: Boolean) {
+        say(if (repeated) "Genau. Das ist ${item.withArticle}." else "Das ist ${item.withArticle}.")
     }
 
     private suspend fun say(text: String) {

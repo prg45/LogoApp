@@ -112,7 +112,6 @@ class SilbenTrommelViewModel(private val session: GameSession) : ViewModel() {
         } else {
             _state.update { it.copy(feedback = Feedback.RETRY) }
             results += RoundResult(item.id, attempts, solved = false)
-            _state.update { it.copy(stars = it.stars + 1) }
             speaker.say("Gut probiert! So geht es:")
             demonstrate(item)
             delay(500)

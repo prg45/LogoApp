@@ -43,6 +43,9 @@ interface GameModule {
     /** What the adult picks for this game: single words, or minimal pairs (word with partner). */
     val chooses: ChoiceKind get() = ChoiceKind.ITEMS
 
+    /** Whether the game uses the word pairs (Kanne – Tanne), so the parent area offers to edit them. */
+    val usesPairs: Boolean get() = chooses == ChoiceKind.PAIRS
+
     /** Whether this game can play with [item] at all. */
     fun canUse(item: Item): Boolean = true
 
@@ -108,7 +111,7 @@ data class SessionResult(
     /** False if every answer was accepted without judging (mode „Nur üben“). */
     val judged: Boolean = true,
 ) {
-    /** Every finished round earns a star: effort counts. */
-    val stars: Int get() = rounds.size
+    /** A star for every round the child solved (also after a second try). */
+    val stars: Int get() = rounds.count { it.solved }
     val firstTryCorrect: Int get() = rounds.count { it.solved && it.attempts == 1 }
 }

@@ -9,14 +9,14 @@ import java.net.URI
 /** The video that belongs to a picture. */
 sealed interface Video {
     /** A YouTube video, played in YouTube's embedded player (needs internet). */
-    data class YouTube(val id: String) : Video
+    data class YouTube(val id: String, val title: String? = null) : Video
 
     /** A video file on the tablet, e.g. one the adult recorded (works offline). */
     data class File(val uri: String, val name: String) : Video
 
     val label: String
         get() = when (this) {
-            is YouTube -> "YouTube-Video ($id)"
+            is YouTube -> if (title.isNullOrBlank()) "YouTube-Video ($id)" else "YouTube: $title"
             is File -> "Video auf dem Tablet: $name"
         }
 }
@@ -51,6 +51,22 @@ object YouTubeLinks {
         }
         return candidate?.takeIf { ID.matches(it) }
     }
+
+    private val BROWSABLE = HOSTS + setOf("consent.youtube.com", "consent.google.com", "accounts.google.com", "www.google.com")
+
+    /** Whether the search page may open [url]: YouTube and Google's cookie consent, nothing else. */
+    fun isBrowsable(url: String): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        return uri.scheme == "https" && uri.host?.lowercase() in BROWSABLE
+    }
+
+    /** Search page on YouTube's mobile site. */
+    fun searchUrl(query: String): String =
+        "https://m.youtube.com/results?search_query=" + java.net.URLEncoder.encode(query.trim(), "UTF-8")
+
+    /** Page title without the „ - YouTube“ YouTube adds; null for titles that are just „YouTube“. */
+    fun cleanTitle(title: String?): String? =
+        title?.trim()?.removeSuffix("- YouTube")?.trim()?.takeIf { it.isNotEmpty() && it != "YouTube" && !it.startsWith("http") }
 }
 
 /** Which video belongs to which picture; stored on the tablet. */
@@ -63,7 +79,10 @@ class VideoStore(context: Context) {
         prefs.edit().apply {
             when (video) {
                 null -> remove(KEY + itemId).remove(NAME + itemId)
-                is Video.YouTube -> putString(KEY + itemId, "yt:" + video.id).remove(NAME + itemId)
+                is Video.YouTube -> {
+                    putString(KEY + itemId, "yt:" + video.id)
+                    if (video.title.isNullOrBlank()) remove(NAME + itemId) else putString(NAME + itemId, video.title)
+                }
                 is Video.File -> putString(KEY + itemId, "file:" + video.uri).putString(NAME + itemId, video.name)
             }
         }.apply()
@@ -74,7 +93,7 @@ class VideoStore(context: Context) {
         val id = key.removePrefix(KEY)
         val value = prefs.getString(key, null) ?: return@mapNotNull null
         val video = when {
-            value.startsWith("yt:") -> Video.YouTube(value.removePrefix("yt:"))
+            value.startsWith("yt:") -> Video.YouTube(value.removePrefix("yt:"), prefs.getString(NAME + id, null))
             value.startsWith("file:") -> Video.File(value.removePrefix("file:"), prefs.getString(NAME + id, null) ?: "Video")
             else -> null
         }

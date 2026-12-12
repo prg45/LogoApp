@@ -2,7 +2,10 @@ package de.logoapp
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import de.logoapp.core.content.ContentRepository
@@ -31,6 +34,7 @@ import de.logoapp.game.bilderkino.VideoStore
 import de.logoapp.game.bildertafel.BildertafelGame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -103,6 +107,38 @@ class ScreenshotTest {
     fun parentsWordList() {
         val app = AppViewModel(context)
         shot("parents-wordlist") { ParentScreen(app, initialPage = ParentPage.WordList(BildertafelGame)) }
+    }
+
+    @Test
+    fun parentsPairs() {
+        val app = AppViewModel(context)
+        app.content.removePair("bus-nuss")
+        shot("parents-pairs") { ParentScreen(app, initialPage = ParentPage.Pairs(WasIstDasGame)) }
+    }
+
+    /** Holding a chosen picture and dragging it onto another one moves it there. */
+    @Test
+    fun wordListOrderByDragging() {
+        val app = AppViewModel(context)
+        app.settings.setList(BildertafelGame.id, listOf("ja", "nein", "mehr"))
+        compose.setContent { LogoTheme { ParentScreen(app, initialPage = ParentPage.WordList(BildertafelGame)) } }
+        compose.waitForIdle()
+        fun center(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.center
+        val from = center("Ja")
+        val to = center("Mehr")
+        compose.onRoot().performTouchInput { down(from) }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onRoot().performTouchInput {
+            for (step in 1..10) moveTo(from + (to - from) * (step / 10f))
+        }
+        compose.onRoot().performTouchInput { up() }
+        compose.waitForIdle()
+        assertEquals(listOf("nein", "mehr", "ja"), app.selectionFor(BildertafelGame))
+
+        // A tap still switches a picture off.
+        compose.onNodeWithText("Nein").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("mehr", "ja"), app.selectionFor(BildertafelGame))
     }
 
     @Test

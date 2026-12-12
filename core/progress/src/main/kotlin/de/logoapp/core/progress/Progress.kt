@@ -15,8 +15,8 @@ data class SessionRecord(
     /** False if every answer was accepted (mode „Nur üben“): such sessions say nothing about difficulty. */
     val judged: Boolean = true,
 ) {
-    /** Every round played earns a star. */
-    val stars: Int get() = rounds.size
+    /** A star for every round the child solved (also after a second try). */
+    val stars: Int get() = rounds.count { it.solved }
 }
 
 @Serializable

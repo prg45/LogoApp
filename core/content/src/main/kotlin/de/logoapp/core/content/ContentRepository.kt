@@ -8,6 +8,7 @@ import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.ContentPackParser
 import de.logoapp.core.model.Customization
 import de.logoapp.core.model.Item
+import de.logoapp.core.model.MinimalPair
 import de.logoapp.core.model.ItemEdit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -91,7 +92,38 @@ class ContentRepository(context: Context, private val root: String = "content") 
         c.copy(added = c.added.map { if (it.id == itemId) it.copy(word = word, article = article, syllables = syllables, image = image) else it })
     }
 
-    fun delete(itemId: String) = update { c -> c.copy(added = c.added.filterNot { it.id == itemId }) }
+    fun delete(itemId: String) = update { c ->
+        c.copy(
+            added = c.added.filterNot { it.id == itemId },
+            addedPairs = c.addedPairs.filterNot { it.a == itemId || it.b == itemId },
+        )
+    }
+
+    fun isBundledPair(pairId: String): Boolean = bundled.minimalPairs.any { it.id == pairId }
+
+    /** Adds the pair [a]/[b]; returns its id, or null if the two words are already a pair. */
+    fun addPair(a: String, b: String, contrast: String): String? {
+        val id = Customization.pairId(pack, a, b) ?: return null
+        // A bundled pair removed earlier comes back instead of being added twice.
+        val bundledPair = bundled.minimalPairs.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        if (bundledPair != null) {
+            update { it.copy(removedPairs = it.removedPairs - bundledPair.id) }
+            return bundledPair.id
+        }
+        update { it.copy(addedPairs = it.addedPairs + MinimalPair(id, a, b, contrast.trim())) }
+        return id
+    }
+
+    fun removePair(pairId: String) = update { c ->
+        if (isBundledPair(pairId)) {
+            c.copy(removedPairs = c.removedPairs + pairId)
+        } else {
+            c.copy(addedPairs = c.addedPairs.filterNot { it.id == pairId })
+        }
+    }
+
+    /** Brings back all bundled pairs the adults removed. */
+    fun restorePairs() = update { it.copy(removedPairs = emptySet()) }
 
     private fun update(change: (Customization) -> Customization) {
         synchronized(lock) {

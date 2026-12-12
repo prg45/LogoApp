@@ -23,6 +23,10 @@ data class Customization(
     val edits: Map<String, ItemEdit> = emptyMap(),
     /** Words added by the adults, with their own photos. */
     val added: List<Item> = emptyList(),
+    /** Word pairs added by the adults (for „Hör genau!“ and „Was ist das?“). */
+    val addedPairs: List<MinimalPair> = emptyList(),
+    /** Ids of bundled word pairs the adults removed. */
+    val removedPairs: Set<String> = emptySet(),
 ) {
     fun applyTo(pack: ContentPack): ContentPack {
         val changed = pack.items.map { item ->
@@ -38,7 +42,18 @@ data class Customization(
             )
         }
         val bundledIds = pack.items.map { it.id }.toSet()
-        return pack.copy(items = changed + added.filter { it.id !in bundledIds })
+        val items = changed + added.filter { it.id !in bundledIds }
+        val itemIds = items.map { it.id }.toSet()
+        val bundledPairIds = pack.minimalPairs.map { it.id }.toSet()
+        // A pair whose word was deleted goes with it.
+        val pairs = (pack.minimalPairs.filter { it.id !in removedPairs } + addedPairs.filter { it.id !in bundledPairIds })
+            .filter { it.a in itemIds && it.b in itemIds }
+        val pairIds = pairs.map { it.id }.toSet()
+        return pack.copy(
+            items = items,
+            minimalPairs = pairs,
+            wordSets = pack.wordSets.map { set -> set.copy(pairs = set.pairs.filter { it in pairIds }) },
+        )
     }
 
     /** Every photo file still in use (so that others can be deleted). */
@@ -48,6 +63,15 @@ data class Customization(
             .toSet()
 
     companion object {
+        /** Id for a new pair of [a] and [b]; null if the two words already form a pair in [pack]. */
+        fun pairId(pack: ContentPack, a: String, b: String): String? {
+            if (a == b) return null
+            if (pack.minimalPairs.any { setOf(it.a, it.b) == setOf(a, b) }) return null
+            val base = "$a-$b"
+            return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }
+                .first { id -> pack.minimalPairs.none { it.id == id } }
+        }
+
         /** Category of words added by the adults. */
         const val OWN_CATEGORY = "eigene"
 

@@ -80,15 +80,40 @@ class NamingRoundTest {
     }
 
     @Test
-    fun afterTwoMissesTheWordIsModelledAndRewarded() = runTest {
+    fun afterTwoMissesTheWordIsModelledAndSaidAgain() = runTest {
         val speaker = FakeSpeaker()
         val listener = FakeListener(words("[unk]"), words("[unk]"), words("[unk]"))
-        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), Random(1))
+        val ui = FakeUi()
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, ui, Random(1))
             .play(kanne, listOf(tanne), emptyList(), firstRound = false)
         assertFalse(result.solved)
         assertEquals(3, listener.expectedLists.size)
         assertTrue(speaker.said.any { it.startsWith("Das ist die Kanne. Sag mal: Kanne!") })
-        assertEquals("Gut gemacht!", speaker.said.last())
+        assertEquals("Das ist die Kanne.", speaker.said.last())
+        assertFalse(speaker.said.any { "Gut gemacht" in it })
+        assertFalse(Phase.DONE in ui.phases)
+    }
+
+    @Test
+    fun repeatingAfterTheModelIsAcknowledgedButNotSolved() = runTest {
+        val speaker = FakeSpeaker()
+        val listener = FakeListener(words("[unk]"), words("[unk]"), words("kanne"))
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), Random(1))
+            .play(kanne, listOf(tanne), emptyList(), firstRound = false)
+        assertFalse(result.solved)
+        assertEquals("Genau. Das ist die Kanne.", speaker.said.last())
+    }
+
+    @Test
+    fun adultModeAfterTwoMissesSaysTheWordAgain() = runTest {
+        val speaker = FakeSpeaker()
+        val ui = FakeUi(AdultAnswer.AGAIN, AdultAnswer.AGAIN, AdultAnswer.AGAIN)
+        val result = NamingRound(speaker, null, JudgingMode.ADULT, ui, Random(1))
+            .play(kanne, emptyList(), emptyList(), firstRound = false)
+        assertFalse(result.solved)
+        assertEquals(3, ui.asked)
+        assertEquals("Das ist die Kanne.", speaker.said.last())
+        assertFalse(Phase.DONE in ui.phases)
     }
 
     @Test

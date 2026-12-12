@@ -70,9 +70,12 @@ largest technical risk, early.
    - **similar word recognised** (e.g. the minimal-pair partner) → „Fast! Hör mal: *Schaf*.“ and a second try;
    - **nothing recognised** → „Sag es noch mal!“
 4. After two unsuccessful tries, the app says the word and the child repeats it
-   once. The effort is rewarded either way.
+   once. Then the app calmly says „Das ist *der Hund*.“ (with „Genau.“ before it if the
+   child repeated it). No star and no green frame for such a round, but no „wrong“
+   sound either.
 
-**Principle:** never punish, always encourage. Rewards are mostly for trying.
+**Principle:** never punish, always encourage. Stars are for words the child got
+(also on the second try); a round that did not work out simply ends with the answer.
 Wrong judgements by the recogniser are expected (§4.3), so they must not cause
 frustration.
 
@@ -217,7 +220,7 @@ teapot) and can be replaced by better illustrations later.
 - **Child area:** start screen with large game tiles, everything spoken
   („Tippe auf das Spiel, das du spielen möchtest“). No text that a child has to
   read. Touch targets at least 96 dp. Calm colours, no time pressure.
-- **Rewards:** a star after each round and a sticker for a sticker album at the
+- **Rewards:** a star for each solved round and a sticker for a sticker album at the
   end of a session, with short animations and sounds. No loot boxes, no
   purchases.
 - **Parent area** behind a parent gate (e.g. hold a button for 3 s and then solve
@@ -302,6 +305,23 @@ teapot) and can be replaced by better illustrations later.
       a message appears and the video closes after a few seconds.
     - „Was ist das?“: words the speech model does not know (often parents' own words)
       are judged by the adult automatically.
+  - v0.5:
+    - „Was ist das?“ (and the other games) give a star only for solved rounds. After two
+      misses the app says the word again („Das ist der Hund.“) instead of „Gut gemacht!“.
+      The end screen says „Schön, dass du mitgespielt hast!“ when no star was earned.
+    - New word „Spinne“ (Twemoji 🕷), in the animal lists.
+    - Order of the pictures: in the word list of „Bildertafel“ and „Bilder-Kino“, a chosen
+      picture can be held and dragged to another place (`GridReorder` in the app); the
+      game shows the pictures in that order. New pictures are added at the end.
+    - Word pairs can be edited (page „Wortpaare“, from „Was ist das?“ and „Hör genau!“):
+      remove pairs, restore removed bundled ones, make new pairs from any two words
+      (also own words). Stored in `Customization` (`addedPairs`, `removedPairs`); a pair
+      whose word is deleted goes with it. „Was ist das?“ only listens for partner words
+      the speech model knows.
+    - Bilder-Kino: „YouTube durchsuchen“ opens YouTube's mobile site inside the parent
+      area, searching for the word. Opening a video shows „Dieses Video nehmen“, which
+      stores its id and title. Only YouTube and Google's cookie-consent pages can be opened
+      there. No API key is needed.
   - Word choice from progress (`PracticePlanner` in `:core:game`, difficulty in
     `:core:progress`; switch „Schwierige Wörter öfter üben“ in the parent area, on by default):
     - Per game, each word's last four rounds score 0 (first try), 0.5 (solved later) or
@@ -321,8 +341,8 @@ teapot) and can be replaced by better illustrations later.
     they play to the end. Blocking all touches goes beyond what YouTube's developer
     policies foresee for embedded players; this is acceptable for private use only.
     Rules for embedding can change on YouTube's side.
-  - Pictures keep the order of the word list (bundled words first, own words last);
-    there is no free arrangement on the picture board yet.
+  - The YouTube search shows YouTube's normal mobile site; its layout and its cookie
+    question are YouTube's and may change.
   - Speech output depends on the tablet's German voice.
   - Isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may
     sound odd.

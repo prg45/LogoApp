@@ -68,6 +68,8 @@ sealed interface ParentPage {
     data object Tabs : ParentPage
     data class WordList(val game: GameModule) : ParentPage
     data class GameSettings(val game: GameModule) : ParentPage
+    /** The word pairs; opened from [game]'s card or word list. */
+    data class Pairs(val game: GameModule?, val back: ParentPage = Tabs) : ParentPage
     /** Edit a word; [itemId] null adds a new one (offered for [forGame] if given). */
     data class EditItem(val itemId: String?, val forGame: GameModule? = null, val back: ParentPage = Tabs) : ParentPage
 }
@@ -84,7 +86,8 @@ fun ParentScreen(app: AppViewModel, initialTab: ParentTab = ParentTab.GENERAL, i
     when (val p = page) {
         is ParentPage.WordList -> WordListPage(app, p.game, onBack = { page = ParentPage.Tabs }, onAddItem = {
             page = ParentPage.EditItem(null, p.game, back = p)
-        })
+        }, onPairs = { page = ParentPage.Pairs(p.game, back = p) })
+        is ParentPage.Pairs -> PairsPage(app, p.game, onBack = { page = p.back })
         is ParentPage.GameSettings -> SubPage("${p.game.parentSettingsTitle}: „${p.game.title}“", onBack = { page = ParentPage.Tabs }) {
             val pack by app.content.packs.collectAsStateWithLifecycle()
             val settings by app.settings.settings.collectAsStateWithLifecycle()
@@ -110,7 +113,12 @@ fun ParentScreen(app: AppViewModel, initialTab: ParentTab = ParentTab.GENERAL, i
                 when (tab) {
                     ParentTab.GENERAL -> TabColumn { GeneralTab(app) }
                     ParentTab.GAMES -> TabColumn {
-                        GamesTab(app, onWordList = { page = ParentPage.WordList(it) }, onSettings = { page = ParentPage.GameSettings(it) })
+                        GamesTab(
+                            app,
+                            onWordList = { page = ParentPage.WordList(it) },
+                            onSettings = { page = ParentPage.GameSettings(it) },
+                            onPairs = { page = ParentPage.Pairs(it) },
+                        )
                     }
                     ParentTab.PICTURES -> PicturesTab(app, onEdit = { page = ParentPage.EditItem(it) })
                     ParentTab.PROGRESS -> TabColumn { Section("Fortschritt") { ProgressOverview(app) } }

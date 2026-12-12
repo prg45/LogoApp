@@ -10,8 +10,15 @@ adult. It is meant to support speech therapy, not to replace it.
 - **Was ist das?** – a picture appears, the child names it. The app listens
   (offline speech recognition) or an adult judges with ✓ / ↻; see the parent area.
 - **Silben-Trommel** – the app says a word, the child drums once per syllable.
+- **Bildertafel** – a board of pictures; tapping one makes the app say its name.
+- **Bilder-Kino** – the same, then a video chosen by the parents plays (a YouTube video,
+  found in the parent area, or a video file on the tablet).
 
-The app works fully offline, has no internet permission and stores no recordings.
+Parents can replace pictures with photos, add words, choose and order each game's words,
+and edit the word pairs.
+
+The app works offline except for YouTube videos (the internet permission is used only for
+them) and stores no recordings.
 The microphone is only used during „Was ist das?“ (and the microphone test in the
 parent area); speech is recognised on the tablet.
 Design, plans and decisions: [`docs/DESIGN.md`](docs/DESIGN.md).

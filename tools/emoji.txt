@@ -21,6 +21,7 @@ apfel 1f34e
 ball 26bd
 auto 1f697
 schmetterling 1f98b
+spinne 1f577
 telefon 260e
 karotte 1f955
 elefant 1f418

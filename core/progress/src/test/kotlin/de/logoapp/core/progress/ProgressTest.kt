@@ -50,7 +50,7 @@ class ProgressTest {
             session("was-ist-das", 20, Triple("kanne", 1, true), Triple("hose", 2, true), Triple("tanne", 1, true)),
             session("hoer-genau", 15, Triple("kanne", 1, true)),
         )
-        assertEquals(7, ProgressStats.totalStars(sessions))
+        assertEquals("a star for each solved round", 6, ProgressStats.totalStars(sessions))
         val games = ProgressStats.perGame(sessions)
         assertEquals(listOf("was-ist-das", "hoer-genau"), games.map { it.gameId })
         assertEquals(2, games[0].sessions)
