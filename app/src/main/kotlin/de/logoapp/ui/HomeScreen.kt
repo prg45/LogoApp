@@ -1,0 +1,109 @@
+package de.logoapp.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.logoapp.AppViewModel
+import de.logoapp.GameRegistry
+import de.logoapp.core.game.GameModule
+import de.logoapp.core.speech.SpeakerStatus
+import de.logoapp.core.ui.HoldToOpenButton
+import de.logoapp.core.ui.LogoColors
+import de.logoapp.core.ui.R as UiR
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun HomeScreen(app: AppViewModel) {
+    val status by app.speaker.status.collectAsStateWithLifecycle()
+    val games = GameRegistry.games.filter { app.wordSetFor(it) != null }
+
+    LaunchedEffect(status) {
+        if (status == SpeakerStatus.READY) app.speaker.say("Hallo! Womit möchtest du spielen?")
+    }
+
+    Column(Modifier.fillMaxSize().padding(32.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("LogoApp", style = MaterialTheme.typography.displayMedium, color = LogoColors.Primary)
+            Spacer(Modifier.weight(1f))
+            HoldToOpenButton(
+                icon = UiR.drawable.emoji_gear,
+                contentDescription = "Elternbereich (3 Sekunden gedrückt halten)",
+                onOpen = app::openParents,
+            )
+        }
+        if (status == SpeakerStatus.MISSING_GERMAN_VOICE || status == SpeakerStatus.UNAVAILABLE) {
+            Text(
+                "Hinweis für Erwachsene: Die Sprachausgabe ist nicht bereit. " +
+                    "Bitte im Elternbereich (Zahnrad 3 Sekunden gedrückt halten) prüfen.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = LogoColors.Text,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+        Box(Modifier.fillMaxSize().padding(top = 24.dp), contentAlignment = Alignment.Center) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(32.dp),
+                modifier = Modifier.widthIn(max = 1100.dp),
+            ) {
+                games.forEachIndexed { index, game ->
+                    GameTile(game, index) { app.start(game) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GameTile(game: GameModule, index: Int, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = LogoColors.TilePalette[index % LogoColors.TilePalette.size],
+        shadowElevation = 6.dp,
+        modifier = Modifier.size(320.dp),
+    ) {
+        Column(
+            Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Image(
+                painter = painterResource(game.icon),
+                contentDescription = null,
+                modifier = Modifier.weight(1f).aspectRatio(1f),
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                game.title,
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.size(width = 240.dp, height = 44.dp),
+            )
+        }
+    }
+}

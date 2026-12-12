@@ -1,0 +1,19 @@
+# Third-party assets
+
+The **code** in this repository is licensed under the MIT License (see `LICENSE`).
+The **pictures** come from third parties and keep their own licences:
+
+| Files | Source | Licence |
+|---|---|---|
+| `core/content/src/main/assets/content/images/*.png` | [Twemoji](https://github.com/jdecked/twemoji), © Twitter, Inc. and other contributors | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `core/ui/src/main/res/drawable-nodpi/emoji_*.png` | Twemoji (as above) | CC BY 4.0 |
+| `app/src/main/res/drawable-nodpi/ic_launcher_foreground_image.png` | Twemoji (as above) | CC BY 4.0 |
+
+Changes: the SVG originals were rendered to PNG (384 × 384 px, transparent background).
+No other changes were made. The credit is also shown in the app (parent area › „Über diese App“).
+
+## Rules for new assets
+The repository is public, so every new picture or recording must allow redistribution
+in a public repository. Suitable licences: CC0, CC BY, CC BY-SA, or your own work.
+Avoid NC licences (e.g. ARASAAC's CC BY-NC-SA): they restrict anyone who reuses the
+repository. Never use pictures from web searches without a stated licence. Add every new source to the table above.

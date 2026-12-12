@@ -1,0 +1,73 @@
+package de.logoapp.core.game
+
+import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Composable
+import de.logoapp.core.content.ContentRepository
+import de.logoapp.core.model.ContentPack
+import de.logoapp.core.model.WordSet
+import de.logoapp.core.speech.Listener
+import de.logoapp.core.speech.Speaker
+
+/** What a game needs from the device. Games whose needs are not met are hidden. */
+enum class Capability { SPEECH_OUTPUT, MICROPHONE, SPEECH_RECOGNITION }
+
+/**
+ * A game, as a self-contained plug-in. To add a game: create a module under `game/`,
+ * implement this interface and register it in the app's `GameRegistry`.
+ */
+interface GameModule {
+    /** Stable id, used for settings, e.g. "hoer-genau". */
+    val id: String
+
+    /** Title shown to the adult (children cannot read yet), e.g. „Hör genau!“. */
+    val title: String
+
+    /** Spoken when the child taps the game's tile. */
+    val spokenTitle: String get() = title
+
+    /** One sentence for the adult: what the game practises. */
+    val description: String
+
+    @get:DrawableRes
+    val icon: Int
+
+    val requires: Set<Capability>
+
+    /** The word sets this game can be played with; the first one is the default. */
+    fun wordSets(pack: ContentPack): List<WordSet>
+
+    /** The game's screen. Calls [onFinish] after the last round and [onQuit] if the child leaves early. */
+    @Composable
+    fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit)
+}
+
+/** Services provided by the app to every game. */
+class GameServices(
+    val content: ContentRepository,
+    val speaker: Speaker,
+    /** Null as long as no speech recognition is available. */
+    val listener: Listener? = null,
+)
+
+/** Everything a game needs to play one session. */
+class GameSession(
+    val services: GameServices,
+    val wordSet: WordSet,
+    val rounds: Int,
+) {
+    val content: ContentRepository get() = services.content
+    val speaker: Speaker get() = services.speaker
+}
+
+data class RoundResult(
+    val itemId: String,
+    /** Number of tries until success; 1 = right on the first try. */
+    val attempts: Int,
+    val solved: Boolean,
+)
+
+data class SessionResult(val gameId: String, val rounds: List<RoundResult>) {
+    /** Every finished round earns a star: effort counts. */
+    val stars: Int get() = rounds.size
+    val firstTryCorrect: Int get() = rounds.count { it.solved && it.attempts == 1 }
+}

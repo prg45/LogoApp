@@ -1,0 +1,755 @@
+{
+  "items": [
+    {
+      "id": "kanne",
+      "word": "Kanne",
+      "article": "die",
+      "syllables": [
+        "Kan",
+        "ne"
+      ],
+      "image": "images/kanne.png",
+      "category": "dinge",
+      "sounds": [
+        {
+          "sound": "k",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "tanne",
+      "word": "Tanne",
+      "article": "die",
+      "syllables": [
+        "Tan",
+        "ne"
+      ],
+      "image": "images/tanne.png",
+      "category": "natur",
+      "sounds": [
+        {
+          "sound": "t",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "katze",
+      "word": "Katze",
+      "article": "die",
+      "syllables": [
+        "Kat",
+        "ze"
+      ],
+      "image": "images/katze.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "k",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "tatze",
+      "word": "Tatze",
+      "article": "die",
+      "syllables": [
+        "Tat",
+        "ze"
+      ],
+      "image": "images/tatze.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "t",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "tasche",
+      "word": "Tasche",
+      "article": "die",
+      "syllables": [
+        "Ta",
+        "sche"
+      ],
+      "image": "images/tasche.png",
+      "category": "dinge",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "medial"
+        }
+      ]
+    },
+    {
+      "id": "tasse",
+      "word": "Tasse",
+      "article": "die",
+      "syllables": [
+        "Tas",
+        "se"
+      ],
+      "image": "images/tasse.png",
+      "category": "dinge",
+      "sounds": [
+        {
+          "sound": "s",
+          "position": "medial"
+        }
+      ]
+    },
+    {
+      "id": "maus",
+      "word": "Maus",
+      "article": "die",
+      "syllables": [
+        "Maus"
+      ],
+      "image": "images/maus.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "m",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "haus",
+      "word": "Haus",
+      "article": "das",
+      "syllables": [
+        "Haus"
+      ],
+      "image": "images/haus.png",
+      "category": "dinge",
+      "sounds": [
+        {
+          "sound": "h",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "hose",
+      "word": "Hose",
+      "article": "die",
+      "syllables": [
+        "Ho",
+        "se"
+      ],
+      "image": "images/hose.png",
+      "category": "kleidung",
+      "sounds": [
+        {
+          "sound": "h",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "rose",
+      "word": "Rose",
+      "article": "die",
+      "syllables": [
+        "Ro",
+        "se"
+      ],
+      "image": "images/rose.png",
+      "category": "natur",
+      "sounds": [
+        {
+          "sound": "r",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "hase",
+      "word": "Hase",
+      "article": "der",
+      "syllables": [
+        "Ha",
+        "se"
+      ],
+      "image": "images/hase.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "h",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "nase",
+      "word": "Nase",
+      "article": "die",
+      "syllables": [
+        "Na",
+        "se"
+      ],
+      "image": "images/nase.png",
+      "category": "koerper",
+      "sounds": [
+        {
+          "sound": "n",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "hund",
+      "word": "Hund",
+      "article": "der",
+      "syllables": [
+        "Hund"
+      ],
+      "image": "images/hund.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "h",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "mund",
+      "word": "Mund",
+      "article": "der",
+      "syllables": [
+        "Mund"
+      ],
+      "image": "images/mund.png",
+      "category": "koerper",
+      "sounds": [
+        {
+          "sound": "m",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "kuh",
+      "word": "Kuh",
+      "article": "die",
+      "syllables": [
+        "Kuh"
+      ],
+      "image": "images/kuh.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "k",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "schuh",
+      "word": "Schuh",
+      "article": "der",
+      "syllables": [
+        "Schuh"
+      ],
+      "image": "images/schuh.png",
+      "category": "kleidung",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "word": "Bus",
+      "article": "der",
+      "syllables": [
+        "Bus"
+      ],
+      "image": "images/bus.png",
+      "category": "fahrzeuge",
+      "sounds": [
+        {
+          "sound": "b",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "nuss",
+      "word": "Nuss",
+      "article": "die",
+      "syllables": [
+        "Nuss"
+      ],
+      "image": "images/nuss.png",
+      "category": "essen",
+      "sounds": [
+        {
+          "sound": "n",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "ball",
+      "word": "Ball",
+      "article": "der",
+      "syllables": [
+        "Ball"
+      ],
+      "image": "images/ball.png",
+      "category": "dinge"
+    },
+    {
+      "id": "mond",
+      "word": "Mond",
+      "article": "der",
+      "syllables": [
+        "Mond"
+      ],
+      "image": "images/mond.png",
+      "category": "natur"
+    },
+    {
+      "id": "fisch",
+      "word": "Fisch",
+      "article": "der",
+      "syllables": [
+        "Fisch"
+      ],
+      "image": "images/fisch.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "final"
+        }
+      ]
+    },
+    {
+      "id": "apfel",
+      "word": "Apfel",
+      "article": "der",
+      "syllables": [
+        "Ap",
+        "fel"
+      ],
+      "image": "images/apfel.png",
+      "category": "essen"
+    },
+    {
+      "id": "auto",
+      "word": "Auto",
+      "article": "das",
+      "syllables": [
+        "Au",
+        "to"
+      ],
+      "image": "images/auto.png",
+      "category": "fahrzeuge"
+    },
+    {
+      "id": "sonne",
+      "word": "Sonne",
+      "article": "die",
+      "syllables": [
+        "Son",
+        "ne"
+      ],
+      "image": "images/sonne.png",
+      "category": "natur"
+    },
+    {
+      "id": "tiger",
+      "word": "Tiger",
+      "article": "der",
+      "syllables": [
+        "Ti",
+        "ger"
+      ],
+      "image": "images/tiger.png",
+      "category": "tiere"
+    },
+    {
+      "id": "schnecke",
+      "word": "Schnecke",
+      "article": "die",
+      "syllables": [
+        "Schne",
+        "cke"
+      ],
+      "image": "images/schnecke.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "banane",
+      "word": "Banane",
+      "article": "die",
+      "syllables": [
+        "Ba",
+        "na",
+        "ne"
+      ],
+      "image": "images/banane.png",
+      "category": "essen"
+    },
+    {
+      "id": "telefon",
+      "word": "Telefon",
+      "article": "das",
+      "syllables": [
+        "Te",
+        "le",
+        "fon"
+      ],
+      "image": "images/telefon.png",
+      "category": "dinge"
+    },
+    {
+      "id": "karotte",
+      "word": "Karotte",
+      "article": "die",
+      "syllables": [
+        "Ka",
+        "rot",
+        "te"
+      ],
+      "image": "images/karotte.png",
+      "category": "essen",
+      "sounds": [
+        {
+          "sound": "k",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "elefant",
+      "word": "Elefant",
+      "article": "der",
+      "syllables": [
+        "E",
+        "le",
+        "fant"
+      ],
+      "image": "images/elefant.png",
+      "category": "tiere"
+    },
+    {
+      "id": "giraffe",
+      "word": "Giraffe",
+      "article": "die",
+      "syllables": [
+        "Gi",
+        "raf",
+        "fe"
+      ],
+      "image": "images/giraffe.png",
+      "category": "tiere"
+    },
+    {
+      "id": "tomate",
+      "word": "Tomate",
+      "article": "die",
+      "syllables": [
+        "To",
+        "ma",
+        "te"
+      ],
+      "image": "images/tomate.png",
+      "category": "essen",
+      "sounds": [
+        {
+          "sound": "t",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "krokodil",
+      "word": "Krokodil",
+      "article": "das",
+      "syllables": [
+        "Kro",
+        "ko",
+        "dil"
+      ],
+      "image": "images/krokodil.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "k",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "hubschrauber",
+      "word": "Hubschrauber",
+      "article": "der",
+      "syllables": [
+        "Hub",
+        "schrau",
+        "ber"
+      ],
+      "image": "images/hubschrauber.png",
+      "category": "fahrzeuge",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "medial"
+        }
+      ]
+    },
+    {
+      "id": "erdbeere",
+      "word": "Erdbeere",
+      "article": "die",
+      "syllables": [
+        "Erd",
+        "bee",
+        "re"
+      ],
+      "image": "images/erdbeere.png",
+      "category": "essen"
+    },
+    {
+      "id": "schildkroete",
+      "word": "Schildkröte",
+      "article": "die",
+      "syllables": [
+        "Schild",
+        "krö",
+        "te"
+      ],
+      "image": "images/schildkroete.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "initial"
+        }
+      ]
+    },
+    {
+      "id": "pinguin",
+      "word": "Pinguin",
+      "article": "der",
+      "syllables": [
+        "Pin",
+        "gu",
+        "in"
+      ],
+      "image": "images/pinguin.png",
+      "category": "tiere"
+    },
+    {
+      "id": "schmetterling",
+      "word": "Schmetterling",
+      "article": "der",
+      "syllables": [
+        "Schmet",
+        "ter",
+        "ling"
+      ],
+      "image": "images/schmetterling.png",
+      "category": "tiere",
+      "sounds": [
+        {
+          "sound": "sch",
+          "position": "initial"
+        }
+      ]
+    }
+  ],
+  "minimalPairs": [
+    {
+      "id": "kanne-tanne",
+      "a": "kanne",
+      "b": "tanne",
+      "contrast": "k–t"
+    },
+    {
+      "id": "katze-tatze",
+      "a": "katze",
+      "b": "tatze",
+      "contrast": "k–t"
+    },
+    {
+      "id": "tasche-tasse",
+      "a": "tasche",
+      "b": "tasse",
+      "contrast": "sch–s"
+    },
+    {
+      "id": "maus-haus",
+      "a": "maus",
+      "b": "haus",
+      "contrast": "m–h"
+    },
+    {
+      "id": "hose-rose",
+      "a": "hose",
+      "b": "rose",
+      "contrast": "h–r"
+    },
+    {
+      "id": "hase-nase",
+      "a": "hase",
+      "b": "nase",
+      "contrast": "h–n"
+    },
+    {
+      "id": "hund-mund",
+      "a": "hund",
+      "b": "mund",
+      "contrast": "h–m"
+    },
+    {
+      "id": "kuh-schuh",
+      "a": "kuh",
+      "b": "schuh",
+      "contrast": "k–sch"
+    },
+    {
+      "id": "bus-nuss",
+      "a": "bus",
+      "b": "nuss",
+      "contrast": "b–n"
+    }
+  ],
+  "wordSets": [
+    {
+      "id": "paare-alle",
+      "title": "Alle Wortpaare",
+      "pairs": [
+        "kanne-tanne",
+        "katze-tatze",
+        "tasche-tasse",
+        "maus-haus",
+        "hose-rose",
+        "hase-nase",
+        "hund-mund",
+        "kuh-schuh",
+        "bus-nuss"
+      ]
+    },
+    {
+      "id": "paare-k-t",
+      "title": "k – t (Kanne / Tanne)",
+      "pairs": [
+        "kanne-tanne",
+        "katze-tatze"
+      ]
+    },
+    {
+      "id": "paare-sch",
+      "title": "sch – s / sch – k (Tasche / Tasse)",
+      "pairs": [
+        "tasche-tasse",
+        "kuh-schuh"
+      ]
+    },
+    {
+      "id": "paare-reime",
+      "title": "Reimwörter (Maus / Haus)",
+      "pairs": [
+        "maus-haus",
+        "hose-rose",
+        "hase-nase",
+        "hund-mund",
+        "bus-nuss"
+      ]
+    },
+    {
+      "id": "silben-alle",
+      "title": "Wörter mit 1 bis 3 Silben",
+      "items": [
+        "kanne",
+        "tanne",
+        "katze",
+        "tatze",
+        "tasche",
+        "tasse",
+        "maus",
+        "haus",
+        "hose",
+        "rose",
+        "hase",
+        "nase",
+        "hund",
+        "mund",
+        "kuh",
+        "schuh",
+        "bus",
+        "nuss",
+        "ball",
+        "mond",
+        "fisch",
+        "apfel",
+        "auto",
+        "sonne",
+        "tiger",
+        "schnecke",
+        "banane",
+        "telefon",
+        "karotte",
+        "elefant",
+        "giraffe",
+        "tomate",
+        "krokodil",
+        "hubschrauber",
+        "erdbeere",
+        "schildkroete",
+        "pinguin",
+        "schmetterling"
+      ]
+    },
+    {
+      "id": "silben-1-2",
+      "title": "Wörter mit 1 oder 2 Silben",
+      "items": [
+        "kanne",
+        "tanne",
+        "katze",
+        "tatze",
+        "tasche",
+        "tasse",
+        "maus",
+        "haus",
+        "hose",
+        "rose",
+        "hase",
+        "nase",
+        "hund",
+        "mund",
+        "kuh",
+        "schuh",
+        "bus",
+        "nuss",
+        "ball",
+        "mond",
+        "fisch",
+        "apfel",
+        "auto",
+        "sonne",
+        "tiger",
+        "schnecke"
+      ]
+    }
+  ]
+}

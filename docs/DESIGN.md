@@ -1,4 +1,4 @@
-# LogoApp – Design (Draft v0.1)
+# LogoApp – Design (Draft v0.2)
 
 A German-language Android tablet app in which children with speech and language
 impairments practise through short, playful exercises. It is meant to support
@@ -14,7 +14,9 @@ speech therapy (Logopädie), not to replace it.
 
 **Goals**
 - Short, motivating practice sessions (about 5–10 minutes) for children aged
-  roughly 3–8, at home with a parent or in a therapy session.
+  3–6, at home with a parent or in a therapy session. The children may have
+  speech and language difficulties and cannot read; an adult is always present
+  and can read the text meant for adults.
 - Easy to use without reading: every instruction is spoken, and every control is
   a large picture or icon.
 - Modular: a game is a self-contained plug-in, and new games and word lists can
@@ -35,10 +37,10 @@ speech therapy (Logopädie), not to replace it.
 |---|---|
 | Device | Android tablets, landscape; reference device Samsung Galaxy Tab S7+ (12.4", Android 10 → 13) |
 | `minSdk` | 29 (Android 10) |
-| `targetSdk` | latest stable |
+| `compileSdk` / `targetSdk` | 37.2 / 36 |
 | Language | Kotlin |
 | UI | Jetpack Compose with a custom, child-friendly theme |
-| Other | Coroutines/Flow, Room (progress), DataStore (settings), Hilt (dependency injection), Navigation Compose |
+| Other | Coroutines/Flow, ViewModel. Kept deliberately small for now: games are registered in a plain list (no DI framework), settings live in SharedPreferences, navigation is a small state machine. Room follows once progress is stored. |
 
 ## 3. Suggested games
 
@@ -170,8 +172,10 @@ class GameSession(
 )
 ```
 
-Games are registered through Hilt multibinding (`@IntoSet`), and `:app` shows
-every registered game whose `requires` are met on the device.
+Games are listed in `app/.../GameRegistry.kt`; `:app` shows every registered game
+for which a word set exists. The actual interface is in
+`core/game/src/main/kotlin/de/logoapp/core/game/GameModule.kt`; each game session gets
+its own `ViewModelStore`, which is cleared when the session ends.
 
 ### 5.3 Content model (data, not code)
 
@@ -202,13 +206,10 @@ Further objects:
 - **Rhymes and minimal pairs**: Maus/Haus, Hose/Rose, Hase/Nase, Hund/Mund, Fisch/Tisch, Kuh/Schuh
 - **/ʃ/ in different positions**: Schaf, Schuh, Schere (start) · Tasche, Flasche (middle) · Fisch, Tisch (end)
 
-**Pictures:** they must be clear and licensed for reuse. Options:
-- OpenMoji (CC BY-SA 4.0) or Twemoji (CC BY 4.0) for the prototype;
-- commissioned illustrations later.
-
-ARASAAC pictograms are widely used in therapy, but their licence (CC BY-NC-SA)
-does not allow commercial use. Asset licences are documented separately from
-the MIT licence of the code.
+**Pictures:** Twemoji (CC BY 4.0), rendered to PNG. The repository is public, so
+every picture must allow redistribution; see `docs/ASSETS.md` for sources and rules.
+Some pictures are compromises (e.g. *Tatze* is shown as paw prints, *Kanne* as a
+teapot) and can be replaced by better illustrations later.
 
 ## 6. User experience
 - **Child area:** start screen with large game tiles, everything spoken
@@ -248,10 +249,22 @@ the MIT licence of the code.
 | **M4** | Game C (*Silben-Trommel*), parent area, progress |
 | **M5** | Review with a speech and language therapist and a first test with children; adjust |
 
-## 9. Open questions
-1. Is there a speech and language therapist who could review the content and the
-   exercises?
-2. Who records the audio, if anyone (parent, therapist, speaker)?
-3. Is the app meant to be distributed (Play Store, F-Droid) or for private use
-   only? This affects image licences and legal checks.
-4. Age range of the target group (affects the games, voice and look)?
+## 9. Decisions (answers to the open questions of v0.1)
+1. **Speech and language therapist:** available for occasional feedback, but not in
+   the early stages. Until then, content and exercises follow common practice and
+   are marked as provisional.
+2. **Recordings:** none for now; all speech comes from the system's German voice.
+3. **Use:** private only (no distribution, no monetisation). The repository is public
+   (for GitHub CI), so all assets must allow public redistribution.
+4. **Age:** 3–6 years; children cannot read, an adult is present.
+
+## 10. Status
+- **Done:** M0 (skeleton, GitHub Actions build) and the first two games:
+  Game A *Hör genau!* and Game C *Silben-Trommel*, with stars, end-of-session
+  celebration, parent area (speech-output check, speaking rate, rounds per game,
+  word set per game, results of the current app run).
+- **Next:** M1 speech-recognition spike (Vosk) and Game B *Was ist das?*;
+  storing progress (Room).
+- **Known limitations:** speech output depends on the tablet's German voice;
+  isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may sound
+  odd; progress is not stored between app runs yet.
