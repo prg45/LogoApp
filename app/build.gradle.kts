@@ -48,6 +48,7 @@ android {
 
 dependencies {
     implementation(project(":core:game"))
+    implementation(project(":core:progress"))
     implementation(project(":speech:android-tts"))
     implementation(project(":speech:vosk"))
     implementation(project(":game:hoer-genau"))

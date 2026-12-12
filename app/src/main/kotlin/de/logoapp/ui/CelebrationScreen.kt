@@ -18,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import de.logoapp.AppViewModel
 import de.logoapp.core.game.SessionResult
+import de.logoapp.core.progress.ProgressStats
 import de.logoapp.core.ui.EmojiButton
 import de.logoapp.core.ui.StarBar
 import de.logoapp.core.ui.R as UiR
@@ -30,7 +31,11 @@ fun CelebrationScreen(app: AppViewModel, result: SessionResult) {
     }
     LaunchedEffect(result) {
         val stars = result.stars
-        app.speaker.say("Super gemacht! Du hast $stars ${if (stars == 1) "Stern" else "Sterne"} gesammelt.")
+        val total = ProgressStats.totalStars(app.progress.sessions.value)
+        app.speaker.say(
+            "Super gemacht! Du hast $stars ${if (stars == 1) "Stern" else "Sterne"} gesammelt. " +
+                "Jetzt hast du schon $total Sterne!",
+        )
     }
     Column(
         Modifier.fillMaxSize().padding(32.dp),

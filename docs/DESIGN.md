@@ -40,7 +40,7 @@ speech therapy (Logopädie), not to replace it.
 | `compileSdk` / `targetSdk` | 37.2 / 36 |
 | Language | Kotlin |
 | UI | Jetpack Compose with a custom, child-friendly theme |
-| Other | Coroutines/Flow, ViewModel. Kept deliberately small for now: games are registered in a plain list (no DI framework), settings live in SharedPreferences, navigation is a small state machine. Room follows once progress is stored. |
+| Other | Coroutines/Flow, ViewModel. Kept deliberately small for now: games are registered in a plain list (no DI framework), settings live in SharedPreferences, navigation is a small state machine. Progress is a JSON file in the app's private storage (`:core:progress`); a database is not needed for the amount of data. |
 
 ## 3. Suggested games
 
@@ -266,15 +266,19 @@ teapot) and can be replaced by better illustrations later.
     Game C *Silben-Trommel*.
   - Stars and an end-of-session celebration.
   - Parent area: speech-output check, speaking rate, judging mode, microphone
-    permission and test, rounds per game, word set per game, results of the
-    current app run.
+    permission and test, rounds per game, word set per game.
+  - Saved progress: every finished session is stored on the tablet. The start
+    screen shows the child's star collection. The parent area shows figures per
+    game, words that are still hard, the last sessions, and a delete button.
+  - CI publishes every build of `main` as the release „Neueste Version“.
 - **Next:** testing with real children's voices (with an adult judging in parallel);
-  storing progress (Room); more words and pairs; human recordings for the syllables.
+  more words and pairs; human recordings for the syllables; using the stored progress
+  to choose words (more practice for words that are still hard).
 - **Known limitations:**
   - Speech output depends on the tablet's German voice.
   - Isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may
     sound odd.
-  - Progress is not stored between app runs yet.
+  - Sessions that are ended early (home button) are not stored.
   - The APK is about 100 MB because of the speech model.
 
 ## 11. Speech recognition spike (M1)

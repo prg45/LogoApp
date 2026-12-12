@@ -11,6 +11,8 @@ import de.logoapp.core.game.GameServices
 import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.RoundResult
 import de.logoapp.core.game.SessionResult
+import de.logoapp.core.progress.RoundRecord
+import de.logoapp.core.progress.SessionRecord
 import de.logoapp.core.speech.Speaker
 import de.logoapp.core.speech.SpeakerStatus
 import de.logoapp.core.ui.LogoTheme
@@ -75,8 +77,32 @@ class ScreenshotTest {
     @Test
     fun home() = shot("home") { HomeScreen(AppViewModel(context)) }
 
+    /** Rendered extra tall so that the whole (scrolling) page is visible. */
     @Test
-    fun parents() = shot("parents") { ParentScreen(AppViewModel(context)) }
+    @Config(qualifiers = "w1280dp-h3000dp-port-xhdpi")
+    fun parents() {
+        val app = AppViewModel(context)
+        app.progress.clear()
+        val now = 1_765_500_000_000L
+        listOf("kanne", "tanne", "hose", "rose").forEachIndexed { i, _ ->
+            app.progress.add(
+                SessionRecord(
+                    "was-ist-das", "benennen-alle", now + i * 3_600_000L,
+                    listOf(RoundRecord("kanne", 1, true), RoundRecord("hose", 2, true), RoundRecord("katze", 3, false)),
+                ),
+            )
+        }
+        shot("parents") { ParentScreen(app) }
+    }
+
+    /** Start screen with collected stars. */
+    @Test
+    fun home_withStars() {
+        val app = AppViewModel(context)
+        app.progress.clear()
+        app.progress.add(SessionRecord("hoer-genau", "paare-alle", 0, List(6) { RoundRecord("kanne", 1, true) }))
+        shot("home-stars") { HomeScreen(app) }
+    }
 
     @Test
     fun celebration() = shot("celebration") {

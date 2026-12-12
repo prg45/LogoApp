@@ -10,11 +10,15 @@ import de.logoapp.core.game.GameServices
 import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.SessionResult
 import de.logoapp.core.model.WordSet
+import de.logoapp.core.progress.ProgressStore
+import de.logoapp.core.progress.RoundRecord
+import de.logoapp.core.progress.SessionRecord
 import de.logoapp.speech.androidtts.AndroidTtsSpeaker
 import de.logoapp.speech.vosk.VoskListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
 
 sealed interface Screen {
     data object Home : Screen
@@ -32,8 +36,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val settings = SettingsStore(app)
     private val services = GameServices(content, speaker, listener)
 
-    /** Results of this app run, shown in the parent area (not stored). */
-    val history = mutableListOf<Pair<GameModule, SessionResult>>()
+    /** Finished sessions, stored on the device (see core/progress). */
+    val progress = ProgressStore(File(app.filesDir, "progress.json"))
+    private var sessionStartedAt = 0L
 
     private val _screen = MutableStateFlow<Screen>(Screen.Home)
     val screen: StateFlow<Screen> = _screen.asStateFlow()
@@ -55,6 +60,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             override val viewModelStore = store
         }
         speaker.rate = settings.settings.value.speechRate
+        sessionStartedAt = System.currentTimeMillis()
         val s = settings.settings.value
         val session = GameSession(services, set, s.roundsPerGame, s.judging)
         _screen.value = Screen.Playing(game, session, owner)
@@ -62,7 +68,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun finish(game: GameModule, result: SessionResult) {
-        history += game to result
+        val set = (screen.value as? Screen.Playing)?.session?.wordSet?.id ?: ""
+        progress.add(
+            SessionRecord(
+                gameId = game.id,
+                wordSetId = set,
+                startedAt = sessionStartedAt,
+                rounds = result.rounds.map { RoundRecord(it.itemId, it.attempts, it.solved) },
+            ),
+        )
         _screen.value = Screen.Celebrate(game, result)
         endSession()
     }

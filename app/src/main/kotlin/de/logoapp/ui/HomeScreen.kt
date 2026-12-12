@@ -30,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,12 +44,14 @@ import de.logoapp.core.speech.ListenerStatus
 import de.logoapp.core.speech.SpeakerStatus
 import de.logoapp.core.ui.HoldToOpenButton
 import de.logoapp.core.ui.LogoColors
+import de.logoapp.core.progress.ProgressStats
 import de.logoapp.core.ui.R as UiR
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(app: AppViewModel) {
     val status by app.speaker.status.collectAsStateWithLifecycle()
+    val sessions by app.progress.sessions.collectAsStateWithLifecycle()
     val games = GameRegistry.games.filter { app.wordSetFor(it) != null }
 
     // Games that listen ask for the microphone the first time; without it, an adult judges.
@@ -76,6 +80,8 @@ fun HomeScreen(app: AppViewModel) {
     Column(Modifier.fillMaxSize().padding(32.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("LogoApp", style = MaterialTheme.typography.displayMedium, color = LogoColors.Primary)
+            Spacer(Modifier.weight(1f))
+            StarCount(ProgressStats.totalStars(sessions))
             Spacer(Modifier.weight(1f))
             HoldToOpenButton(
                 icon = UiR.drawable.emoji_gear,
@@ -133,5 +139,24 @@ private fun GameTile(game: GameModule, index: Int, onClick: () -> Unit) {
                 modifier = Modifier.size(width = 240.dp, height = 44.dp),
             )
         }
+    }
+}
+
+/** The child's star collection: all stars ever earned. */
+@Composable
+private fun StarCount(stars: Int) {
+    if (stars == 0) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            painter = painterResource(UiR.drawable.emoji_star),
+            contentDescription = null,
+            modifier = Modifier.size(56.dp),
+        )
+        Text(
+            " $stars",
+            style = MaterialTheme.typography.displayMedium,
+            color = LogoColors.Secondary,
+            modifier = Modifier.semantics { contentDescription = "$stars Sterne gesammelt" },
+        )
     }
 }

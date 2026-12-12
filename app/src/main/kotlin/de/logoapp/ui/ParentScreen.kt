@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +43,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.logoapp.AppViewModel
 import de.logoapp.GameRegistry
 import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.progress.ProgressStats
+import de.logoapp.core.ui.LogoColors
+import java.text.SimpleDateFormat
+import java.util.Date
+import kotlin.math.roundToInt
 import de.logoapp.core.speech.HeardWord
 import de.logoapp.core.speech.ListenerStatus
 import de.logoapp.core.speech.RecognitionResult
@@ -138,17 +145,8 @@ fun ParentScreen(app: AppViewModel) {
                 }
             }
 
-            Section("Heute gespielt") {
-                if (app.history.isEmpty()) {
-                    Text("Noch nichts gespielt, seit die App geöffnet wurde.")
-                } else {
-                    for ((game, result) in app.history) {
-                        Text(
-                            "${game.title}: ${result.rounds.size} Runden, " +
-                                "davon ${result.firstTryCorrect} beim ersten Versuch richtig.",
-                        )
-                    }
-                }
+            Section("Fortschritt") {
+                ProgressOverview(app)
             }
 
             Section("Tipps") {
@@ -236,6 +234,64 @@ private fun ListeningSettings(app: AppViewModel) {
         ) { Text(if (listening) "Ich höre zu …" else "Mikrofon testen") }
     }
     testResult?.let { Text("Gehört: $it") }
+}
+
+@Composable
+private fun ProgressOverview(app: AppViewModel) {
+    val sessions by app.progress.sessions.collectAsStateWithLifecycle()
+    var confirmClear by remember { mutableStateOf(false) }
+    val dateFormat = remember { SimpleDateFormat("EEE, d. MMM, HH:mm", Locale.GERMANY) }
+    val pack = app.content.pack
+    fun word(id: String) = runCatching { pack.item(id).word }.getOrDefault(id)
+    fun gameTitle(id: String) = GameRegistry.byId(id)?.title ?: id
+
+    if (sessions.isEmpty()) {
+        Text("Noch keine Übung abgeschlossen. Der Fortschritt wird nur auf diesem Tablet gespeichert.")
+        return
+    }
+    Text(
+        "${sessions.size} Übungen, ${ProgressStats.totalStars(sessions)} Sterne. " +
+            "Gespeichert nur auf diesem Tablet; gezählt werden zu Ende gespielte Übungen.",
+    )
+    for (g in ProgressStats.perGame(sessions)) {
+        Text(
+            "${gameTitle(g.gameId)}: ${g.sessions}× gespielt, ${g.rounds} Runden, " +
+                "${(g.firstTryRate * 100).roundToInt()} % beim ersten Versuch richtig " +
+                "(zuletzt ${dateFormat.format(Date(g.lastPlayed))}).",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        val hardest = ProgressStats.hardestWords(sessions, g.gameId)
+        if (hardest.isNotEmpty()) {
+            Text(
+                "    Fällt noch schwer: " + hardest.joinToString(", ") {
+                    "${word(it.itemId)} (${it.firstTry} von ${it.rounds})"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = LogoColors.Muted,
+            )
+        }
+    }
+    Text("Letzte Übungen:", style = MaterialTheme.typography.labelLarge)
+    for (session in sessions.takeLast(8).asReversed()) {
+        val set = pack.wordSets.firstOrNull { it.id == session.wordSetId }?.title ?: session.wordSetId
+        Text(
+            "${dateFormat.format(Date(session.startedAt))} – ${gameTitle(session.gameId)} ($set): " +
+                "${session.rounds.count { it.firstTry }} von ${session.rounds.size} beim ersten Versuch",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    OutlinedButton(onClick = { confirmClear = true }) { Text("Fortschritt löschen") }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("Fortschritt löschen?") },
+            text = { Text("Alle gespeicherten Übungen und Sterne werden gelöscht. Das kann nicht rückgängig gemacht werden.") },
+            confirmButton = {
+                TextButton(onClick = { app.progress.clear(); confirmClear = false }) { Text("Löschen") }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } },
+        )
+    }
 }
 
 @Composable
