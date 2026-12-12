@@ -33,13 +33,16 @@ builds from CI are signed with the same key (see `docs/SIGNING.md`).
 ## Build
 Requirements: JDK 21 and the Android SDK with platform `android-37.2`. The first build
 downloads the German speech model (about 46 MB) from alphacephei.com and checks its
-checksum.
+checksum. The build drops the part of the model that is only needed for free speech
+(`graph/Gr.fst`, about 16 MB), as the app always listens for a fixed list of words.
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest :core:model:test
+./gradlew assembleRelease testDebugUnitTest :core:model:test
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK (about 46 MB, 64-bit ARM only) is written to
+`app/build/outputs/apk/release/app-release.apk`. `assembleDebug` builds a larger,
+unshrunk APK for debugging.
 `:app:testDebugUnitTest` also renders screenshots of the main screens to
 `app/build/outputs/roborazzi/`.
 

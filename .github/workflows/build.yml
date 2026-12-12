@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # to publish the APK as a release (only on pushes to main)
+  contents: write # to publish the APK as a release (only for builds of main)
 
 concurrency:
   group: build-${{ github.ref }}
@@ -46,14 +46,14 @@ jobs:
           echo "LOGOAPP_KEYSTORE_PASSWORD=$SIGNING_PASSPHRASE" >> "$GITHUB_ENV"
 
       - name: Build and test
-        run: ./gradlew --console=plain assembleDebug testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
+        run: ./gradlew --console=plain assembleRelease assembleDebug testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
 
       - name: Check that the app requests only the expected permissions
         # Microphone (speech recognition, on the device) and internet (only for YouTube videos
         # in „Bilder-Kino“). Anything else must be added here on purpose.
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
-          actual=$("$AAPT" dump permissions app/build/outputs/apk/debug/app-debug.apk \
+          actual=$("$AAPT" dump permissions app/build/outputs/apk/release/app-release.apk \
             | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | grep -v '^de.logoapp.' | sort)
           expected=$(printf '%s\n' android.permission.INTERNET android.permission.RECORD_AUDIO | sort)
           if [ "$actual" != "$expected" ]; then
@@ -62,26 +62,31 @@ jobs:
             exit 1
           fi
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "LogoApp-build-${{ github.run_number }}.apk"
+      # The release build (shrunk with R8) is the one to install. The debug build is larger but
+      # signed with the same key, as a fallback should shrinking ever break something.
+      - name: Name the APKs
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "LogoApp-build-${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "LogoApp-build-${{ github.run_number }}-debug.apk"
 
-      - name: Upload APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v7
         with:
-          name: LogoApp-debug-apk
-          path: LogoApp-build-${{ github.run_number }}.apk
+          name: LogoApp-apk
+          path: LogoApp-build-${{ github.run_number }}*.apk
 
       # Every build of main replaces the release "Neueste Version" on the repository's front page.
       - name: Publish APK as release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest "LogoApp-build-${{ github.run_number }}.apk" \
+            "LogoApp-build-${{ github.run_number }}-debug.apk" \
             --target "${{ github.sha }}" \
             --title "Neueste Version (Build ${{ github.run_number }})" \
-            --notes "Automatisch gebaut aus dem Stand ${GITHUB_SHA::12} von main. Installation: APK auf das Tablet laden und öffnen (Installation aus dieser Quelle erlauben)." \
+            --notes "Automatisch gebaut aus dem Stand ${GITHUB_SHA::12} von main. Installation: LogoApp-build-${{ github.run_number }}.apk auf das Tablet laden und öffnen (Installation aus dieser Quelle erlauben). Die Datei „-debug“ ist nur eine größere Ersatzversion." \
             --latest
 
       - name: Upload screenshots

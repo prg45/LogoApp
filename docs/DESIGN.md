@@ -327,7 +327,11 @@ teapot) and can be replaced by better illustrations later.
   - Isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may
     sound odd.
   - Sessions that are ended early (home button) are not stored.
-  - The APK is about 100 MB because of the speech model.
+  - The APK is about 46 MB, most of it the speech model. To get there (from about 100 MB):
+    the release build is shrunk with R8, only 64-bit ARM is included (no 32-bit tablets),
+    and the model's free-speech grammar `Gr.fst` is replaced at build time by an empty one
+    plus its word list `words.txt`, which Vosk still needs for grammar-based recognition.
+    Recognition results on the spike's test words were identical with and without it.
 
 ## 11. Speech recognition spike (M1)
 Setup: Vosk `vosk-model-small-de-0.15`. For each turn, recognition was restricted

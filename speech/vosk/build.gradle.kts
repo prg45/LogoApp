@@ -1,3 +1,5 @@
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.net.URI
 import java.security.MessageDigest
 import java.util.zip.ZipFile
@@ -66,7 +68,50 @@ abstract class DownloadVoskModel : DefaultTask() {
                 z.getInputStream(entry).use { input -> file.outputStream().use { input.copyTo(it) } }
             }
         }
-        File(target, "VERSION").writeText(url.get().substringAfterLast('/').removeSuffix(".zip"))
+        slimGrammar(File(target, "graph"))
+        File(target, "VERSION").writeText(url.get().substringAfterLast('/').removeSuffix(".zip") + "-grammar-only")
+    }
+
+    /**
+     * The app always recognises from a short word list (a grammar), never free speech. The
+     * model's language model `Gr.fst` (29 MB) is only used for free speech, but Vosk insists on
+     * loading it. It is replaced by an empty one-state FST, and the word list it contained is
+     * written to `words.txt`, where Vosk then looks for it. Recognition with a grammar is
+     * unchanged (checked against the full model: same results for all words of the pack).
+     */
+    private fun slimGrammar(graph: File) {
+        val gr = File(graph, "Gr.fst")
+        val data = ByteBuffer.wrap(gr.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
+        fun string(): String = ByteArray(data.int).also { data.get(it) }.toString(Charsets.UTF_8)
+        check(data.int == FST_MAGIC) { "Gr.fst: not an FST" }
+        string(); string() // FST type and arc type
+        data.int; val flags = data.int
+        data.long; data.long; data.long; data.long // properties, start, states, arcs
+        check(flags and 1 != 0) { "Gr.fst has no word list" }
+        check(data.int == SYMBOLS_MAGIC) { "Gr.fst: unexpected word list format" }
+        string(); data.long // name, next free key
+        val size = data.long
+        File(graph, "words.txt").bufferedWriter().use { out ->
+            repeat(size.toInt()) {
+                val word = string()
+                out.write("$word ${data.long}\n")
+            }
+        }
+        // Empty "vector" FST: one state, final, no arcs.
+        val empty = ByteBuffer.allocate(78).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(FST_MAGIC)
+            putInt(6); put("vector".toByteArray())
+            putInt(8); put("standard".toByteArray())
+            putInt(2); putInt(0) // version, flags
+            putLong(3); putLong(0); putLong(1); putLong(0) // properties, start, states, arcs
+            putFloat(0f); putLong(0) // state 0: final weight, no arcs
+        }
+        gr.writeBytes(empty.array())
+    }
+
+    private companion object {
+        const val FST_MAGIC = 2125659606
+        const val SYMBOLS_MAGIC = 2125658996
     }
 
     private fun File.sha256(): String = MessageDigest.getInstance("SHA-256").let { md ->

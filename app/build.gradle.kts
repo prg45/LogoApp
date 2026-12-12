@@ -17,9 +17,10 @@ android {
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.4.0"
 
-        // Tablets use ARM processors; leaving out x86 keeps the APK about 20 MB smaller.
+        // Current tablets use 64-bit ARM processors; leaving out x86 and 32-bit ARM keeps the
+        // APK about 30 MB smaller.
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
@@ -46,7 +47,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // The APK people install is the release build; without the shared key it falls back
+            // to the debug key so local and fork builds still produce an installable APK.
+            signingConfig = signingConfigs.getByName(if (sharedKey != null) "shared" else "debug")
         }
     }
 

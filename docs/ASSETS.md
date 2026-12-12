@@ -16,7 +16,8 @@ One picture is not from Twemoji: `nase.png` (a face seen from the side, the nose
 of the picture) was drawn for this project in Twemoji's style and colours, because the
 Twemoji nose 👃 on its own was hard to recognise. Its source is `docs/art/nase.svg`; it is
 licensed under CC BY 4.0 like the other pictures. No other changes were
-made. The credit is also shown in the app (parent area › „Über diese App“).
+made to the pictures. The speech model is changed at build time: `graph/Gr.fst` is replaced by
+an empty graph, and its word list is saved as `graph/words.txt` (see `speech/vosk/build.gradle.kts`). The credit is also shown in the app (parent area › „Über diese App“).
 
 Which emoji each picture is: `tools/emoji.txt` (word, Twemoji code point).
 
