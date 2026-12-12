@@ -30,7 +30,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
       - name: Build and test
-        run: ./gradlew --console=plain assembleDebug testDebugUnitTest :core:model:test
+        run: ./gradlew --console=plain assembleDebug testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
 
       - name: Check that the app requests no internet access
         run: |
