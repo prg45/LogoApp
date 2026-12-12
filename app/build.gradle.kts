@@ -13,7 +13,8 @@ android {
         applicationId = "de.logoapp"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
+        // Every CI build gets a higher version code, so Android installs it as an update.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.4.0"
 
         // Tablets use ARM processors; leaving out x86 keeps the APK about 20 MB smaller.
@@ -22,7 +23,26 @@ android {
         }
     }
 
+    // One fixed key for all builds from CI, so that a new build installs over the old one
+    // and keeps the app's data. CI decrypts it from signing/ (see docs/SIGNING.md); local
+    // builds without it use the usual debug key.
+    val sharedKey = System.getenv("LOGOAPP_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (sharedKey != null) {
+            create("shared") {
+                storeFile = sharedKey
+                storeType = "pkcs12"
+                storePassword = System.getenv("LOGOAPP_KEYSTORE_PASSWORD")
+                keyAlias = "logoapp"
+                keyPassword = System.getenv("LOGOAPP_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (sharedKey != null) signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

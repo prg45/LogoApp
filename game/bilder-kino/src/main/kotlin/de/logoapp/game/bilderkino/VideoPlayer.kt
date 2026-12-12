@@ -15,6 +15,21 @@ import android.widget.FrameLayout
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,8 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import de.logoapp.core.ui.EmojiButton
-import de.logoapp.core.ui.HoldToOpenButton
 import kotlinx.coroutines.delay
 import de.logoapp.core.ui.R as UiR
 import androidx.compose.ui.graphics.Color as ComposeColor
@@ -46,15 +59,20 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 private enum class PlayerState { LOADING, PLAYING, PAUSED, FAILED }
 
 /**
- * Plays [video] on the whole screen and calls [onClose] when it has ended. The child cannot
- * skip or leave it by accident: there are no player controls, and the close button (top right)
- * must be held for a second. A paused YouTube video shows a big play button.
+ * Plays [video] on the whole screen and calls [onClose] when it has ended.
+ * Touches never reach the video player (no pausing, no related videos, no links): a layer
+ * on top takes them all. Pressing anywhere for [CLOSE_HOLD_MS] closes the video early; a
+ * ring around the finger shows how long is left. A plain tap only resumes a video that
+ * stopped by itself.
  */
 @Composable
 fun VideoPlayer(video: Video, onClose: () -> Unit) {
     var state by remember(video) { mutableStateOf(PlayerState.LOADING) }
     var message by remember(video) { mutableStateOf<String?>(null) }
     var youTube by remember(video) { mutableStateOf<WebView?>(null) }
+    val hold = remember { Animatable(0f) }
+    var holdAt by remember { mutableStateOf(Offset.Zero) }
+    val scope = rememberCoroutineScope()
 
     BackHandler(onBack = onClose)
 
@@ -76,67 +94,96 @@ fun VideoPlayer(video: Video, onClose: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(ComposeColor.Black)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            Text(
-                "Zum Schließen ✕ gedrückt halten",
-                color = ComposeColor.White.copy(alpha = 0.6f),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(end = 12.dp),
+    Box(Modifier.fillMaxSize().background(ComposeColor.Black), contentAlignment = Alignment.Center) {
+        when (video) {
+            is Video.YouTube -> YouTubeView(
+                videoId = video.id,
+                onCreated = { youTube = it },
+                onState = { code ->
+                    when (code) {
+                        YT_ENDED -> onClose()
+                        YT_PLAYING -> state = PlayerState.PLAYING
+                        YT_PAUSED -> state = PlayerState.PAUSED
+                    }
+                },
+                onError = { code -> fail(youTubeError(code)) },
+                onAutoplayBlocked = { if (state == PlayerState.LOADING) state = PlayerState.PAUSED },
             )
-            Box(Modifier.background(ComposeColor.White.copy(alpha = 0.85f), MaterialTheme.shapes.extraLarge)) {
-                HoldToOpenButton(
-                    icon = UiR.drawable.emoji_close,
-                    contentDescription = "Video schließen (gedrückt halten)",
-                    onOpen = onClose,
-                    holdMillis = 1_000,
-                    size = 72.dp,
-                )
-            }
+            is Video.File -> FileVideoView(
+                uri = video.uri,
+                onStarted = { state = PlayerState.PLAYING },
+                onEnded = onClose,
+                onError = { fail("Das Video kann nicht abgespielt werden. Vielleicht wurde es gelöscht oder verschoben.") },
+            )
         }
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            when (video) {
-                is Video.YouTube -> YouTubeView(
-                    videoId = video.id,
-                    onCreated = { youTube = it },
-                    onState = { code ->
-                        when (code) {
-                            YT_ENDED -> onClose()
-                            YT_PLAYING -> state = PlayerState.PLAYING
-                            YT_PAUSED -> state = PlayerState.PAUSED
+        when (state) {
+            PlayerState.LOADING -> CircularProgressIndicator(color = ComposeColor.White, modifier = Modifier.size(96.dp))
+            PlayerState.PAUSED -> Image(
+                painterResource(UiR.drawable.emoji_play),
+                contentDescription = "Antippen zum Weiterspielen",
+                modifier = Modifier.size(160.dp),
+            )
+            PlayerState.FAILED -> Text(
+                message.orEmpty(),
+                color = ComposeColor.White,
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.background(ComposeColor.Black).padding(32.dp),
+            )
+            PlayerState.PLAYING -> Unit
+        }
+
+        // The layer that takes every touch, so that nothing reaches the player underneath.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .semantics { contentDescription = "Video. Zum Schließen lange drücken." }
+                .pointerInput(video) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        holdAt = down.position
+                        val closing = scope.launch {
+                            hold.snapTo(0f)
+                            hold.animateTo(1f, tween(CLOSE_HOLD_MS, easing = LinearEasing))
+                            onClose()
                         }
-                    },
-                    onError = { code -> fail(youTubeError(code)) },
-                    onAutoplayBlocked = { if (state == PlayerState.LOADING) state = PlayerState.PAUSED },
-                )
-                is Video.File -> FileVideoView(
-                    uri = video.uri,
-                    onStarted = { state = PlayerState.PLAYING },
-                    onEnded = onClose,
-                    onError = { fail("Das Video kann nicht abgespielt werden. Vielleicht wurde es gelöscht oder verschoben.") },
-                )
-            }
-            when (state) {
-                PlayerState.LOADING -> CircularProgressIndicator(color = ComposeColor.White, modifier = Modifier.size(96.dp))
-                PlayerState.PAUSED -> EmojiButton(
-                    UiR.drawable.emoji_play,
-                    "Weiter abspielen",
-                    onClick = { youTube?.evaluateJavascript("player && player.playVideo();", null) },
-                    size = 160.dp,
-                )
-                PlayerState.FAILED -> Text(
-                    message.orEmpty(),
+                        var released = false
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            event.changes.forEach { it.consume() }
+                            if (event.changes.all { !it.pressed }) {
+                                released = true
+                                break
+                            }
+                        }
+                        val wasTap = released && hold.value < 0.2f
+                        closing.cancel()
+                        scope.launch { hold.animateTo(0f, tween(150)) }
+                        if (wasTap && state == PlayerState.PAUSED) {
+                            youTube?.evaluateJavascript("player && player.playVideo();", null)
+                        }
+                    }
+                },
+        ) {
+            if (hold.value > 0.02f) {
+                val ringSize = 140.dp
+                CircularProgressIndicator(
+                    progress = { hold.value },
                     color = ComposeColor.White,
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.background(ComposeColor.Black).padding(32.dp),
+                    trackColor = ComposeColor.White.copy(alpha = 0.25f),
+                    strokeWidth = 10.dp,
+                    modifier = Modifier
+                        .offset { IntOffset((holdAt.x - ringSize.toPx() / 2).toInt(), (holdAt.y - ringSize.toPx() / 2).toInt()) }
+                        .size(ringSize),
                 )
-                PlayerState.PLAYING -> Unit
             }
         }
     }
 }
+
+/** How long a finger must stay on the screen to close a video (not the same as the 3 s parent gate). */
+const val CLOSE_HOLD_MS = 1_500
 
 private const val LOAD_TIMEOUT_MS = 20_000L
 private const val YT_ENDED = 0
@@ -172,6 +219,10 @@ private fun YouTubeView(
             WebView(context).apply {
                 layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundColor(Color.BLACK)
+                // The player must not react to touches (see VideoPlayer); this is a second barrier.
+                setOnTouchListener { _, _ -> true }
+                isFocusable = false
+                isFocusableInTouchMode = false
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.mediaPlaybackRequiresUserGesture = false
@@ -257,6 +308,7 @@ private fun FileVideoView(uri: String, onStarted: () -> Unit, onEnded: () -> Uni
             FrameLayout(context).apply {
                 setBackgroundColor(Color.BLACK)
                 val view = VideoView(context).apply {
+                    setOnTouchListener { _, _ -> true }
                     setOnPreparedListener { start(); onStarted() }
                     setOnCompletionListener { onEnded() }
                     setOnErrorListener { _, _, _ -> onError(); true }

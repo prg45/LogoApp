@@ -51,10 +51,8 @@ object BildertafelGame : GameModule {
                 talking?.cancel()
                 session.speaker.stop()
                 active = item.id
-                talking = scope.launch {
-                    session.speaker.say(item.word)
-                    if (active == item.id) active = null
-                }
+                // The picture stays highlighted until the next tap, so it is clear what the child chose.
+                talking = scope.launch { session.speaker.say(item.word) }
             })
         }
     }

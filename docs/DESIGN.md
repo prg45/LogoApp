@@ -277,7 +277,8 @@ teapot) and can be replaced by better illustrations later.
   - Saved progress: every finished session is stored on the tablet. The start
     screen shows the child's star collection. The parent area shows figures per
     game, words that are still hard, the last sessions, and a delete button.
-  - CI publishes every build of `main` as the release „Neueste Version“.
+  - CI publishes every build of `main` as the release „Neueste Version“, signed with one
+    fixed key so that each build installs as an update (docs/SIGNING.md).
   - v0.4, for children who mainly need to express themselves:
     - Parent area in tabs: „Allgemein“, „Spiele“, „Bilder & Wörter“, „Fortschritt“.
     - Own pictures and words (`Customization` in `:core:model`, stored by
@@ -294,9 +295,10 @@ teapot) and can be replaced by better illustrations later.
     - Videos: per picture a YouTube link or a video file on the tablet. YouTube plays in
       the IFrame player inside a WebView, loaded with the app id as base URL so that
       YouTube gets the Referer it requires from apps. No player controls, no keyboard,
-      no links out of the page; a paused video shows a big play button; the video closes
-      itself at the end; the adult closes it early by holding ✕ for one second (or with
-      the back gesture). If the video does not load (no internet, embedding not allowed),
+      no links out of the page. A layer on top takes every touch, so the child cannot reach
+      YouTube's player (no pausing, no related videos). The video closes itself at the end;
+      pressing anywhere for 1.5 s closes it early (a ring shows the progress), deliberately
+      unlike the parent gate (a small gear held for 3 s). The back gesture also closes it. If the video does not load (no internet, embedding not allowed),
       a message appears and the video closes after a few seconds.
     - „Was ist das?“: words the speech model does not know (often parents' own words)
       are judged by the adult automatically.
@@ -315,7 +317,9 @@ teapot) and can be replaced by better illustrations later.
   more words and pairs; human recordings for the syllables.
 - **Known limitations:**
   - The YouTube player has not been tested on a device yet (no network to YouTube in the
-    build environment). YouTube may show ads before some videos; skippable ads need a tap.
+    build environment). YouTube may show ads before some videos; as touches are blocked,
+    they play to the end. Blocking all touches goes beyond what YouTube's developer
+    policies foresee for embedded players; this is acceptable for private use only.
     Rules for embedding can change on YouTube's side.
   - Pictures keep the order of the word list (bundled words first, own words last);
     there is no free arrangement on the picture board yet.

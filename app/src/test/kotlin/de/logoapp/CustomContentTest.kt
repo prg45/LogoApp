@@ -79,10 +79,10 @@ class CustomContentTest {
         val app = AppViewModel(context)
         assertEquals(GameRegistry.games, app.homeGames())
 
-        app.settings.setHomeOrder(listOf("bildertafel", "bilder-kino"))
+        app.settings.setHomeOrder(listOf("silben-trommel", "bildertafel"))
         app.settings.setGameVisible("hoer-genau", false)
         assertEquals(
-            listOf("bildertafel", "bilder-kino", "was-ist-das", "silben-trommel"),
+            listOf("silben-trommel", "bildertafel", "bilder-kino", "was-ist-das"),
             app.homeGames().map { it.id },
         )
 

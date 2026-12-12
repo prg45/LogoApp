@@ -27,6 +27,9 @@ Picture credits: [`docs/ASSETS.md`](docs/ASSETS.md).
 3. Make sure a German text-to-speech voice is installed. The parent area
    (hold the gear on the start screen for 3 seconds) checks this.
 
+New builds install over the old app and keep its data (progress, photos, settings), as all
+builds from CI are signed with the same key (see `docs/SIGNING.md`).
+
 ## Build
 Requirements: JDK 21 and the Android SDK with platform `android-37.2`. The first build
 downloads the German speech model (about 46 MB) from alphacephei.com and checks its

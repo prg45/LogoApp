@@ -84,7 +84,8 @@ object BilderKinoGame : GameModule {
 
         val video = playing
         if (video != null) {
-            VideoPlayer(video, onClose = { playing = null; active = null })
+            // The picture stays highlighted afterwards, so it is clear what the child chose.
+            VideoPlayer(video, onClose = { playing = null })
             return
         }
         FreePlayScaffold(onQuit = { session.speaker.stop(); onQuit() }) {
@@ -97,7 +98,7 @@ object BilderKinoGame : GameModule {
                     talking = scope.launch {
                         session.speaker.say(item.word)
                         val v = videos[item.id]
-                        if (v != null && active == item.id) playing = v else if (active == item.id) active = null
+                        if (v != null && active == item.id) playing = v
                     }
                 },
                 badge = { item ->
@@ -133,7 +134,9 @@ object BilderKinoGame : GameModule {
             "Zu jedem Bild kann ein Video gehören: ein YouTube-Video (braucht Internet) oder ein Video, " +
                 "das auf dem Tablet gespeichert ist (z. B. selbst gefilmt; geht ohne Internet). " +
                 "YouTube-Videos laufen im eingebetteten YouTube-Player; manche Videos erlauben das nicht, " +
-                "und vor manchen zeigt YouTube Werbung. Bitte jedes Video einmal mit „Testen“ ansehen.",
+                "und vor manchen zeigt YouTube Werbung (die dann ganz durchläuft, weil Tippen im Video gesperrt ist). " +
+                "Bitte jedes Video einmal mit „Testen“ ansehen. Ein Video schließt sich am Ende selbst; " +
+                "vorher schließt es, wenn man 1,5 Sekunden lang irgendwo auf den Bildschirm drückt.",
             style = MaterialTheme.typography.bodyMedium,
         )
         if (items.isEmpty()) Text("Bitte zuerst Wörter für „$title“ auswählen.")

@@ -29,6 +29,22 @@ jobs:
       - name: Install Android platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
 
+      - name: Unlock the signing key
+        # The key is stored encrypted in signing/; the passphrase is the repository secret
+        # SIGNING_PASSPHRASE. Without it, builds are signed with a throw-away debug key and
+        # cannot be installed as updates (see docs/SIGNING.md).
+        env:
+          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          if [ -z "$SIGNING_PASSPHRASE" ]; then
+            echo "::warning::Secret SIGNING_PASSPHRASE is missing: this APK cannot be installed as an update."
+            exit 0
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing/logoapp.p12.enc \
+            -out "$RUNNER_TEMP/logoapp.p12" -pass env:SIGNING_PASSPHRASE
+          echo "LOGOAPP_KEYSTORE=$RUNNER_TEMP/logoapp.p12" >> "$GITHUB_ENV"
+          echo "LOGOAPP_KEYSTORE_PASSWORD=$SIGNING_PASSPHRASE" >> "$GITHUB_ENV"
+
       - name: Build and test
         run: ./gradlew --console=plain assembleDebug testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
 

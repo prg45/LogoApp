@@ -10,11 +10,11 @@ import de.logoapp.game.wasistdas.WasIstDasGame
 /** All games of the app, in their default order on the start screen. Add new games here. */
 object GameRegistry {
     val games: List<GameModule> = listOf(
+        BildertafelGame,
+        BilderKinoGame,
         HoerGenauGame,
         WasIstDasGame,
         SilbenTrommelGame,
-        BildertafelGame,
-        BilderKinoGame,
     )
 
     fun byId(id: String): GameModule? = games.firstOrNull { it.id == id }
