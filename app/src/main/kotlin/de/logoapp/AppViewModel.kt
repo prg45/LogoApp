@@ -11,6 +11,7 @@ import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.SessionResult
 import de.logoapp.core.model.WordSet
 import de.logoapp.speech.androidtts.AndroidTtsSpeaker
+import de.logoapp.speech.vosk.VoskListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,8 +28,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val content = ContentRepository(app)
     val speaker = AndroidTtsSpeaker(app)
+    val listener = VoskListener(app)
     val settings = SettingsStore(app)
-    private val services = GameServices(content, speaker)
+    private val services = GameServices(content, speaker, listener)
 
     /** Results of this app run, shown in the parent area (not stored). */
     val history = mutableListOf<Pair<GameModule, SessionResult>>()
@@ -53,7 +55,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             override val viewModelStore = store
         }
         speaker.rate = settings.settings.value.speechRate
-        val session = GameSession(services, set, settings.settings.value.roundsPerGame)
+        val s = settings.settings.value
+        val session = GameSession(services, set, s.roundsPerGame, s.judging)
         _screen.value = Screen.Playing(game, session, owner)
         previous?.clear()
     }

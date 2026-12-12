@@ -58,7 +58,7 @@ object SilbenTrommelGame : GameModule {
     override val icon = UiR.drawable.emoji_drum
     override val requires = setOf(Capability.SPEECH_OUTPUT)
 
-    override fun wordSets(pack: ContentPack): List<WordSet> = pack.wordSets.filter { it.items.isNotEmpty() }
+    override fun wordSets(pack: ContentPack): List<WordSet> = pack.wordSets.filter { it.items.isNotEmpty() && it.isFor(id) }
 
     @Composable
     override fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit) {

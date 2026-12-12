@@ -259,12 +259,36 @@ teapot) and can be replaced by better illustrations later.
 4. **Age:** 3–6 years; children cannot read, an adult is present.
 
 ## 10. Status
-- **Done:** M0 (skeleton, GitHub Actions build) and the first two games:
-  Game A *Hör genau!* and Game C *Silben-Trommel*, with stars, end-of-session
-  celebration, parent area (speech-output check, speaking rate, rounds per game,
-  word set per game, results of the current app run).
-- **Next:** M1 speech-recognition spike (Vosk) and Game B *Was ist das?*;
-  storing progress (Room).
-- **Known limitations:** speech output depends on the tablet's German voice;
-  isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may sound
-  odd; progress is not stored between app runs yet.
+- **Done:**
+  - M0: project skeleton and the GitHub Actions build.
+  - M1: speech-recognition spike (results below) and the `:speech:vosk` module.
+  - Game A *Hör genau!*, Game B *Was ist das?* (three judging modes) and
+    Game C *Silben-Trommel*.
+  - Stars and an end-of-session celebration.
+  - Parent area: speech-output check, speaking rate, judging mode, microphone
+    permission and test, rounds per game, word set per game, results of the
+    current app run.
+- **Next:** testing with real children's voices (with an adult judging in parallel);
+  storing progress (Room); more words and pairs; human recordings for the syllables.
+- **Known limitations:**
+  - Speech output depends on the tablet's German voice.
+  - Isolated syllables in *Silben-Trommel* are spoken by text-to-speech and may
+    sound odd.
+  - Progress is not stored between app runs yet.
+  - The APK is about 100 MB because of the speech model.
+
+## 11. Speech recognition spike (M1)
+Setup: Vosk `vosk-model-small-de-0.15`. For each turn, recognition was restricted
+to the target word, its minimal-pair partner and „unknown“. Test speech came from
+espeak-ng, which is synthetic and quite robotic.
+
+| Observation | Consequence |
+|---|---|
+| All 38 words are in the model's vocabulary. The word list must be passed as plain UTF-8; with `\u` escapes, *Schildkröte* is not found. | `VoskJson.grammar` writes plain UTF-8 and has a unit test. |
+| 34/38 words were recognised when the target only had to appear somewhere in the result. With exact matching it was 23/38: noises often add an „unknown“ token. | Lenient judging (`Judge`): the target counts if it appears anywhere with a confidence of at least 0.4. |
+| k–t, sch–s and m–h pairs were told apart reliably. Hose/Rose, Hase/Nase, Kuh/Schuh and Bus/Nuss were not (h, n and b are weak sounds). | Treat these pairs with care in automatic mode. Real voices may do better than espeak; to be checked. |
+| False accepts happen (e.g. „Kakao“ → *kanne*). | Game B adds three distractor words to each word list. After two unsuccessful tries, the app says the word and rewards the child anyway. |
+
+The real test is still to come: children's voices on the tablet. To help with that,
+the parent area has a microphone test, and Game B shows the adult what was heard
+(„Gehört: …“).

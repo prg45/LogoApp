@@ -8,6 +8,7 @@ The **pictures** come from third parties and keep their own licences:
 | `core/content/src/main/assets/content/images/*.png` | [Twemoji](https://github.com/jdecked/twemoji), © Twitter, Inc. and other contributors | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `core/ui/src/main/res/drawable-nodpi/emoji_*.png` | Twemoji (as above) | CC BY 4.0 |
 | `app/src/main/res/drawable-nodpi/ic_launcher_foreground_image.png` | Twemoji (as above) | CC BY 4.0 |
+| German speech model `vosk-model-small-de-0.15` (downloaded at build time, not stored in the repository; ends up in the APK's assets) | [Vosk / Alpha Cephei](https://alphacephei.com/vosk/models) | Apache 2.0 (its `COPYING` file is included in the APK) |
 
 Changes: the SVG originals were rendered to PNG (384 × 384 px, transparent background).
 No other changes were made. The credit is also shown in the app (parent area › „Über diese App“).

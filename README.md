@@ -7,9 +7,13 @@ adult. It is meant to support speech therapy, not to replace it.
 **Games so far**
 - **Hör genau!** – the app says a word, the child taps the matching one of two
   similar-sounding pictures (*Kanne / Tanne*).
+- **Was ist das?** – a picture appears, the child names it. The app listens
+  (offline speech recognition) or an adult judges with ✓ / ↻; see the parent area.
 - **Silben-Trommel** – the app says a word, the child drums once per syllable.
 
 The app works fully offline, has no internet permission and stores no recordings.
+The microphone is only used during „Was ist das?“ (and the microphone test in the
+parent area); speech is recognised on the tablet.
 Design, plans and decisions: [`docs/DESIGN.md`](docs/DESIGN.md).
 Picture credits: [`docs/ASSETS.md`](docs/ASSETS.md).
 
@@ -22,7 +26,9 @@ Picture credits: [`docs/ASSETS.md`](docs/ASSETS.md).
    (hold the gear on the start screen for 3 seconds) checks this.
 
 ## Build
-Requirements: JDK 21 and the Android SDK with platform `android-37.2`.
+Requirements: JDK 21 and the Android SDK with platform `android-37.2`. The first build
+downloads the German speech model (about 46 MB) from alphacephei.com and checks its
+checksum.
 
 ```bash
 ./gradlew assembleDebug testDebugUnitTest :core:model:test

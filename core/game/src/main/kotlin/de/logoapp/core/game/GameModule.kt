@@ -41,6 +41,13 @@ interface GameModule {
     fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit)
 }
 
+/** Who decides whether the child said a word right (setting in the parent area). */
+enum class JudgingMode(val title: String, val description: String) {
+    AUTOMATIC("Automatisch", "Die Spracherkennung entscheidet (großzügig)."),
+    ADULT("Begleitperson", "Ein Erwachsener tippt auf ✓ (richtig) oder ↻ (noch einmal)."),
+    PRACTICE("Nur üben", "Keine Bewertung, jeder Versuch wird belohnt."),
+}
+
 /** Services provided by the app to every game. */
 class GameServices(
     val content: ContentRepository,
@@ -54,9 +61,11 @@ class GameSession(
     val services: GameServices,
     val wordSet: WordSet,
     val rounds: Int,
+    val judging: JudgingMode = JudgingMode.AUTOMATIC,
 ) {
     val content: ContentRepository get() = services.content
     val speaker: Speaker get() = services.speaker
+    val listener: Listener? get() = services.listener
 }
 
 data class RoundResult(

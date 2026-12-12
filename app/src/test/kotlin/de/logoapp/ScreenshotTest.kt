@@ -16,6 +16,8 @@ import de.logoapp.core.speech.SpeakerStatus
 import de.logoapp.core.ui.LogoTheme
 import de.logoapp.game.hoergenau.HoerGenauGame
 import de.logoapp.game.silbentrommel.SilbenTrommelGame
+import de.logoapp.game.wasistdas.WasIstDasGame
+import de.logoapp.core.game.JudgingMode
 import de.logoapp.ui.CelebrationScreen
 import de.logoapp.ui.HomeScreen
 import de.logoapp.ui.ParentScreen
@@ -27,6 +29,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
 
 /** A speaker that says nothing, so games run without a speech engine. */
 private class SilentSpeaker : Speaker {
@@ -55,14 +59,16 @@ class ScreenshotTest {
         compose.setContent { LogoTheme { content() } }
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(3_000)
+        // Let view-model coroutines (delays on the main looper) run as well.
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
-    private fun play(game: GameModule) {
+    private fun play(game: GameModule, judging: JudgingMode = JudgingMode.AUTOMATIC) {
         val content = ContentRepository(context)
         val set = game.wordSets(content.pack).first()
-        val session = GameSession(GameServices(content, SilentSpeaker()), set, rounds = 6)
+        val session = GameSession(GameServices(content, SilentSpeaker()), set, rounds = 6, judging = judging)
         shot(game.id) { game.Play(session, onFinish = {}, onQuit = {}) }
     }
 
@@ -82,4 +88,8 @@ class ScreenshotTest {
 
     @Test
     fun silbenTrommel() = play(SilbenTrommelGame)
+
+    /** Without a microphone the adult judges, so the ✓ and ↻ buttons are visible. */
+    @Test
+    fun wasIstDas() = play(WasIstDasGame, JudgingMode.ADULT)
 }

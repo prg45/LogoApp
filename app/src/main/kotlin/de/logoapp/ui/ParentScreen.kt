@@ -1,6 +1,9 @@
 package de.logoapp.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Context
 import android.content.Intent
 import android.speech.tts.TextToSpeech
@@ -25,6 +28,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.logoapp.AppViewModel
 import de.logoapp.GameRegistry
+import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.speech.HeardWord
+import de.logoapp.core.speech.ListenerStatus
+import de.logoapp.core.speech.RecognitionResult
 import de.logoapp.core.speech.SpeakerStatus
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -87,6 +97,10 @@ fun ParentScreen(app: AppViewModel) {
                         Text("Einstellungen")
                     }
                 }
+            }
+
+            Section("Zuhören und Bewerten („Was ist das?“)") {
+                ListeningSettings(app)
             }
 
             Section("Runden pro Spiel") {
@@ -156,6 +170,72 @@ fun ParentScreen(app: AppViewModel) {
             }
         }
     }
+}
+
+@Composable
+private fun ListeningSettings(app: AppViewModel) {
+    val settings by app.settings.settings.collectAsStateWithLifecycle()
+    val status by app.listener.status.collectAsStateWithLifecycle()
+    val listening by app.listener.listening.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var testResult by remember { mutableStateOf<String?>(null) }
+    val askMicrophone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.listener.refresh()
+    }
+
+    Text("Wer entscheidet, ob ein Wort richtig gesagt wurde?")
+    for (mode in JudgingMode.entries) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .selectable(
+                    selected = settings.judging == mode,
+                    onClick = { app.settings.setJudging(mode) },
+                    role = Role.RadioButton,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = settings.judging == mode, onClick = null)
+            Text("${mode.title}: ${mode.description}", Modifier.padding(start = 8.dp))
+        }
+    }
+    Text(
+        "Hinweis: Die Spracherkennung ist für Erwachsenenstimmen gemacht und irrt sich bei Kindern öfter. " +
+            "Sie hört nur auf die Wörter des Spiels; Aufnahmen werden nicht gespeichert.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Text(
+        when (status) {
+            ListenerStatus.INITIALIZING -> "Spracherkennung: wird vorbereitet (beim ersten Start bis zu einer Minute) …"
+            ListenerStatus.READY -> "Spracherkennung: bereit."
+            ListenerStatus.NO_PERMISSION -> "Spracherkennung: Die App darf das Mikrofon noch nicht benutzen."
+            ListenerStatus.UNAVAILABLE -> "Spracherkennung: Auf diesem Gerät nicht verfügbar. Bitte „Begleitperson“ wählen."
+        },
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (status == ListenerStatus.NO_PERMISSION) {
+            Button(onClick = { askMicrophone.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Mikrofon erlauben") }
+        }
+        Button(
+            enabled = status == ListenerStatus.READY && !listening,
+            onClick = {
+                testResult = null
+                scope.launch {
+                    app.speaker.say("Sag ein Wort aus dem Spiel!")
+                    val words = app.content.pack.items.map { it.word }
+                    testResult = when (val r = app.listener.listen(words)) {
+                        is RecognitionResult.Words -> r.words.joinToString(", ") {
+                            val w = if (it.word == HeardWord.UNKNOWN) "(unbekannt)" else it.word
+                            "$w – ${(it.confidence * 100).toInt()} %"
+                        }
+                        RecognitionResult.Silence -> "Nichts gehört."
+                        is RecognitionResult.Failed -> "Fehler: ${r.reason}"
+                    }
+                }
+            },
+        ) { Text(if (listening) "Ich höre zu …" else "Mikrofon testen") }
+    }
+    testResult?.let { Text("Gehört: $it") }
 }
 
 @Composable

@@ -66,7 +66,11 @@ data class WordSet(
     val title: String,
     val items: List<String> = emptyList(),
     val pairs: List<String> = emptyList(),
-)
+    /** Ids of the games this set is meant for; empty means every game that can use it. */
+    val games: List<String> = emptyList(),
+) {
+    fun isFor(gameId: String): Boolean = games.isEmpty() || gameId in games
+}
 
 @Serializable
 data class ContentPack(
@@ -81,6 +85,15 @@ data class ContentPack(
     fun pair(id: String): MinimalPair = pairsById[id] ?: error("Unknown minimal pair '$id'")
 
     fun itemsOf(set: WordSet): List<Item> = set.items.map(::item)
+    /** Words that differ from [itemId] in one sound (its minimal-pair partners). */
+    fun partnersOf(itemId: String): List<Item> = minimalPairs.mapNotNull {
+        when (itemId) {
+            it.a -> item(it.b)
+            it.b -> item(it.a)
+            else -> null
+        }
+    }
+
     fun pairsOf(set: WordSet): List<Pair<Item, Item>> =
         set.pairs.map(::pair).map { item(it.a) to item(it.b) }
 }

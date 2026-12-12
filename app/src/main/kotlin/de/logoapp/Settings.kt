@@ -1,6 +1,7 @@
 package de.logoapp
 
 import android.content.Context
+import de.logoapp.core.game.JudgingMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class AppSettings(
     val roundsPerGame: Int = 6,
     val speechRate: Float = 0.85f,
+    val judging: JudgingMode = JudgingMode.AUTOMATIC,
     /** Selected word set per game id; missing means the game's default. */
     val wordSets: Map<String, String> = emptyMap(),
 )
@@ -22,6 +24,8 @@ class SettingsStore(context: Context) {
     private fun load() = AppSettings(
         roundsPerGame = prefs.getInt(KEY_ROUNDS, 6),
         speechRate = prefs.getFloat(KEY_RATE, 0.85f),
+        judging = prefs.getString(KEY_JUDGING, null)
+            ?.let { name -> JudgingMode.entries.firstOrNull { it.name == name } } ?: JudgingMode.AUTOMATIC,
         wordSets = prefs.all.filterKeys { it.startsWith(PREFIX_SET) }
             .mapNotNull { (k, v) -> (v as? String)?.let { k.removePrefix(PREFIX_SET) to it } }
             .toMap(),
@@ -29,6 +33,7 @@ class SettingsStore(context: Context) {
 
     fun setRounds(rounds: Int) = update { prefs.edit().putInt(KEY_ROUNDS, rounds).apply() }
     fun setSpeechRate(rate: Float) = update { prefs.edit().putFloat(KEY_RATE, rate).apply() }
+    fun setJudging(mode: JudgingMode) = update { prefs.edit().putString(KEY_JUDGING, mode.name).apply() }
     fun setWordSet(gameId: String, setId: String) =
         update { prefs.edit().putString(PREFIX_SET + gameId, setId).apply() }
 
@@ -40,6 +45,7 @@ class SettingsStore(context: Context) {
     private companion object {
         const val KEY_ROUNDS = "rounds"
         const val KEY_RATE = "speech_rate"
+        const val KEY_JUDGING = "judging"
         const val PREFIX_SET = "word_set."
     }
 }

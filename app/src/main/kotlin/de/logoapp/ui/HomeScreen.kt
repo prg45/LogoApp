@@ -1,5 +1,8 @@
 package de.logoapp.ui
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -29,7 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.logoapp.AppViewModel
 import de.logoapp.GameRegistry
+import de.logoapp.core.game.Capability
 import de.logoapp.core.game.GameModule
+import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.speech.ListenerStatus
 import de.logoapp.core.speech.SpeakerStatus
 import de.logoapp.core.ui.HoldToOpenButton
 import de.logoapp.core.ui.LogoColors
@@ -40,6 +49,25 @@ import de.logoapp.core.ui.R as UiR
 fun HomeScreen(app: AppViewModel) {
     val status by app.speaker.status.collectAsStateWithLifecycle()
     val games = GameRegistry.games.filter { app.wordSetFor(it) != null }
+
+    // Games that listen ask for the microphone the first time; without it, an adult judges.
+    var pendingGame by remember { mutableStateOf<GameModule?>(null) }
+    val askMicrophone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.listener.refresh()
+        pendingGame?.let(app::start)
+        pendingGame = null
+    }
+    fun start(game: GameModule) {
+        val needsMic = Capability.MICROPHONE in game.requires &&
+            app.settings.settings.value.judging == JudgingMode.AUTOMATIC &&
+            app.listener.status.value == ListenerStatus.NO_PERMISSION
+        if (needsMic) {
+            pendingGame = game
+            askMicrophone.launch(Manifest.permission.RECORD_AUDIO)
+        } else {
+            app.start(game)
+        }
+    }
 
     LaunchedEffect(status) {
         if (status == SpeakerStatus.READY) app.speaker.say("Hallo! Womit möchtest du spielen?")
@@ -71,7 +99,7 @@ fun HomeScreen(app: AppViewModel) {
                 modifier = Modifier.widthIn(max = 1100.dp),
             ) {
                 games.forEachIndexed { index, game ->
-                    GameTile(game, index) { app.start(game) }
+                    GameTile(game, index) { start(game) }
                 }
             }
         }

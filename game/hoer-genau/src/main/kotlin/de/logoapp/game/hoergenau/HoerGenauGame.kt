@@ -38,7 +38,7 @@ object HoerGenauGame : GameModule {
     override val icon = UiR.drawable.emoji_ear
     override val requires = setOf(Capability.SPEECH_OUTPUT)
 
-    override fun wordSets(pack: ContentPack): List<WordSet> = pack.wordSets.filter { it.pairs.isNotEmpty() }
+    override fun wordSets(pack: ContentPack): List<WordSet> = pack.wordSets.filter { it.pairs.isNotEmpty() && it.isFor(id) }
 
     @Composable
     override fun Play(session: GameSession, onFinish: (SessionResult) -> Unit, onQuit: () -> Unit) {

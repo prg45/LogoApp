@@ -2,6 +2,9 @@
 <!-- Deliberately no INTERNET permission: the app cannot send any data. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- For „Was ist das?“: speech is recognised on the device and never stored or sent. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

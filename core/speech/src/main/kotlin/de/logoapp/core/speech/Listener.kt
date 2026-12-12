@@ -1,25 +1,50 @@
 package de.logoapp.core.speech
 
+import kotlinx.coroutines.flow.StateFlow
+
+enum class ListenerStatus {
+    /** The speech model is being prepared (on first start this takes a while). */
+    INITIALIZING,
+
+    /** Ready to listen. */
+    READY,
+
+    /** The app may not use the microphone. */
+    NO_PERMISSION,
+
+    /** Speech recognition could not be started on this device. */
+    UNAVAILABLE,
+}
+
 /**
- * Speech recognition, restricted to a short list of expected words per turn
- * (see docs/DESIGN.md §4.2). Not implemented yet; planned implementation: Vosk, fully offline.
+ * Offline speech recognition, restricted to a short list of expected words per turn
+ * (see docs/DESIGN.md §4.2).
  */
 interface Listener {
+    val status: StateFlow<ListenerStatus>
+
+    /** True while the microphone is open, so the UI can show it. */
+    val listening: StateFlow<Boolean>
+
     /**
-     * Listens once and reports which of the [expected] words, if any, was heard.
-     * The first entry of [expected] is the target word; the others are likely confusions
-     * (e.g. minimal-pair partners).
+     * Listens for one utterance. Only the [expected] words (and "unknown") can be recognised.
+     * Gives up with [RecognitionResult.Silence] if nobody speaks within [timeoutMs].
      */
-    suspend fun listen(expected: List<String>, timeoutMs: Long = 4_000): RecognitionResult
+    suspend fun listen(expected: List<String>, timeoutMs: Long = 5_000): RecognitionResult
+
+    /** Call when the microphone permission may have changed. */
+    fun refresh()
+}
+
+/** One recognised word; [UNKNOWN] stands for speech that matched none of the expected words. */
+data class HeardWord(val word: String, val confidence: Float) {
+    companion object {
+        const val UNKNOWN = "[unk]"
+    }
 }
 
 sealed interface RecognitionResult {
-    /** One of the expected words was heard, with the recogniser's confidence (0..1). */
-    data class Heard(val word: String, val confidence: Float) : RecognitionResult
-
-    /** Speech was heard, but none of the expected words. */
-    data object Unknown : RecognitionResult
-
-    /** Nothing was said before the timeout. */
+    data class Words(val words: List<HeardWord>) : RecognitionResult
     data object Silence : RecognitionResult
+    data class Failed(val reason: String) : RecognitionResult
 }

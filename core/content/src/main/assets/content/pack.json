@@ -717,6 +717,9 @@
         "schildkroete",
         "pinguin",
         "schmetterling"
+      ],
+      "games": [
+        "silben-trommel"
       ]
     },
     {
@@ -749,6 +752,113 @@
         "sonne",
         "tiger",
         "schnecke"
+      ],
+      "games": [
+        "silben-trommel"
+      ]
+    },
+    {
+      "id": "benennen-alle",
+      "title": "Alle Wörter",
+      "items": [
+        "kanne",
+        "tanne",
+        "katze",
+        "tatze",
+        "tasche",
+        "tasse",
+        "maus",
+        "haus",
+        "hose",
+        "rose",
+        "hase",
+        "nase",
+        "hund",
+        "mund",
+        "kuh",
+        "schuh",
+        "bus",
+        "nuss",
+        "ball",
+        "mond",
+        "fisch",
+        "apfel",
+        "auto",
+        "sonne",
+        "tiger",
+        "schnecke",
+        "banane",
+        "telefon",
+        "karotte",
+        "elefant",
+        "giraffe",
+        "tomate",
+        "krokodil",
+        "hubschrauber",
+        "erdbeere",
+        "schildkroete",
+        "pinguin",
+        "schmetterling"
+      ],
+      "games": [
+        "was-ist-das"
+      ]
+    },
+    {
+      "id": "benennen-tiere",
+      "title": "Tiere",
+      "items": [
+        "katze",
+        "tatze",
+        "maus",
+        "hase",
+        "hund",
+        "kuh",
+        "fisch",
+        "tiger",
+        "schnecke",
+        "elefant",
+        "giraffe",
+        "krokodil",
+        "schildkroete",
+        "pinguin",
+        "schmetterling"
+      ],
+      "games": [
+        "was-ist-das"
+      ]
+    },
+    {
+      "id": "benennen-k-t",
+      "title": "Wörter mit k und t am Anfang",
+      "items": [
+        "kanne",
+        "tanne",
+        "katze",
+        "tatze",
+        "kuh",
+        "karotte",
+        "tomate",
+        "krokodil"
+      ],
+      "games": [
+        "was-ist-das"
+      ]
+    },
+    {
+      "id": "benennen-sch",
+      "title": "Wörter mit sch",
+      "items": [
+        "tasche",
+        "schuh",
+        "fisch",
+        "schnecke",
+        "hubschrauber",
+        "schildkroete",
+        "schmetterling"
+      ],
+      "games": [
+        "was-ist-das"
       ]
     }
   ]

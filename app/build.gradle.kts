@@ -14,7 +14,12 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.2.0"
+
+        // Tablets use ARM processors; leaving out x86 keeps the APK about 20 MB smaller.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     buildTypes {
@@ -44,8 +49,10 @@ android {
 dependencies {
     implementation(project(":core:game"))
     implementation(project(":speech:android-tts"))
+    implementation(project(":speech:vosk"))
     implementation(project(":game:hoer-genau"))
     implementation(project(":game:silben-trommel"))
+    implementation(project(":game:was-ist-das"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
