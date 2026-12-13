@@ -1,5 +1,7 @@
 package de.logoapp.game.bildertafel
 
+import de.logoapp.core.game.Phrases
+import de.logoapp.core.game.say
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,8 +64,8 @@ object BildertafelGame : GameModule {
 
         val board = open
         LaunchedEffect(board) {
-            if (board == null) session.speaker.say("Welche Tafel möchtest du?")
-            else if (boards.size == 1) session.speaker.say("Tippe auf ein Bild!")
+            if (board == null) session.speaker.say(session.phrases, Phrases.BOARD_CHOOSE)
+            else if (boards.size == 1) session.speaker.say(session.phrases, Phrases.BOARD_TAP)
         }
 
         if (board == null) {

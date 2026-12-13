@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.Phrases
 import de.logoapp.core.game.RoundResult
+import de.logoapp.core.game.say
 import de.logoapp.core.model.Item
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +36,7 @@ class SilbenTrommelViewModel(private val session: GameSession) : ViewModel() {
 
     private val words = SilbenLogic.plan(session.content.pack.itemsOf(session.wordSet), session.rounds, session.practice)
     private val speaker = session.speaker
+    private val phrases = session.phrases
 
     private val _state = MutableStateFlow(SilbenState(totalRounds = words.size))
     val state: StateFlow<SilbenState> = _state.asStateFlow()
@@ -47,7 +49,7 @@ class SilbenTrommelViewModel(private val session: GameSession) : ViewModel() {
 
     init {
         launchStep {
-            speaker.say("Silben-Trommel! Ich sage ein Wort. Trommle für jede Silbe einmal.")
+            speaker.say(phrases, Phrases.SILBEN_INTRO)
             startRound()
         }
     }
@@ -98,21 +100,21 @@ class SilbenTrommelViewModel(private val session: GameSession) : ViewModel() {
             _state.update { it.copy(feedback = Feedback.CORRECT) }
             results += RoundResult(item.id, attempts, solved = true)
             _state.update { it.copy(stars = it.stars + 1) }
-            speaker.say(Phrases.praise())
+            speaker.say(phrases, Phrases.SILBEN_RIGHT)
             demonstrate(item)
-            speaker.say(syllableCountPhrase(item.syllableCount))
+            speaker.say(phrases, Phrases.SILBEN_COUNT, Phrases.SYLLABLES to Phrases.syllables(item.syllableCount))
             delay(500)
             next()
         } else if (attempts < 2) {
             _state.update { it.copy(feedback = Feedback.RETRY) }
-            speaker.say("${Phrases.encourage()} Hör mal:")
+            speaker.say(phrases, Phrases.SILBEN_RETRY)
             demonstrate(item)
-            speaker.say("Jetzt du!")
+            speaker.say(phrases, Phrases.SILBEN_YOUR_TURN)
             _state.update { it.copy(beats = 0, showSyllables = false, highlighted = -1, feedback = Feedback.NONE) }
         } else {
             _state.update { it.copy(feedback = Feedback.RETRY) }
             results += RoundResult(item.id, attempts, solved = false)
-            speaker.say("Gut probiert! So geht es:")
+            speaker.say(phrases, Phrases.SILBEN_SHOWN)
             demonstrate(item)
             delay(500)
             next()
@@ -138,9 +140,6 @@ class SilbenTrommelViewModel(private val session: GameSession) : ViewModel() {
     override fun onCleared() {
         speaker.stop()
     }
-
-    private fun syllableCountPhrase(n: Int): String =
-        if (n == 1) "Eine Silbe." else "${Phrases.number(n).replaceFirstChar { it.uppercase() }} Silben."
 
     companion object {
         const val PAUSE_BEFORE_EVALUATION_MS = 2_000L

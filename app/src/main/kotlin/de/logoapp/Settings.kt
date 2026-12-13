@@ -2,6 +2,8 @@ package de.logoapp
 
 import android.content.Context
 import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.game.PhraseBook
+import de.logoapp.core.game.PhraseChoice
 import de.logoapp.core.model.Board
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -25,11 +27,13 @@ data class AppSettings(
     val hiddenGames: Set<String> = emptySet(),
     /** Words under the pictures on the start screen and the picture board. */
     val showLabels: Boolean = true,
-    /** The parent area says „du“ (true) or „Sie“ (false). */
-    val informal: Boolean = true,
     /** The boards of „Bildertafel“; null until the adult changes them (then the bundled ones apply). */
     val boards: List<Board>? = null,
+    /** What the app says (phrase id → the adult's choice); missing means on with the default text. */
+    val phrases: Map<String, PhraseChoice> = emptyMap(),
 ) {
+    val phraseBook: PhraseBook get() = PhraseBook(phrases)
+
     /** The games to show on the start screen, in order. */
     fun <G> arrange(games: List<G>, id: (G) -> String): List<G> {
         val position = homeOrder.withIndex().associate { (i, g) -> g to i }
@@ -61,10 +65,17 @@ class SettingsStore(context: Context) {
         homeOrder = split(prefs.getString(KEY_HOME_ORDER, "") ?: ""),
         hiddenGames = split(prefs.getString(KEY_HIDDEN, "") ?: "").toSet(),
         showLabels = prefs.getBoolean(KEY_LABELS, true),
-        informal = prefs.getBoolean(KEY_INFORMAL, true),
         boards = prefs.getString(KEY_BOARDS, null)?.let { text ->
             runCatching { json.decodeFromString(ListSerializer(Board.serializer()), text) }.getOrNull()
         },
+        phrases = prefs.all.keys.filter { it.startsWith(PREFIX_PHRASE) }
+            .map { it.removePrefix(PREFIX_PHRASE).substringBeforeLast('.') }.toSet()
+            .associateWith { id ->
+                PhraseChoice(
+                    on = prefs.getBoolean("$PREFIX_PHRASE$id.on", true),
+                    lines = prefs.getString("$PREFIX_PHRASE$id.text", null)?.split('\n'),
+                )
+            },
     )
 
     private fun split(text: String) = text.split(',').filter { it.isNotBlank() }
@@ -77,7 +88,21 @@ class SettingsStore(context: Context) {
     fun setBoards(boards: List<Board>) =
         update { prefs.edit().putString(KEY_BOARDS, json.encodeToString(ListSerializer(Board.serializer()), boards)).apply() }
 
-    fun setInformal(on: Boolean) = update { prefs.edit().putBoolean(KEY_INFORMAL, on).apply() }
+    /** Switches the phrase [id] on or off. */
+    fun setPhraseOn(id: String, on: Boolean) = update { prefs.edit().putBoolean("$PREFIX_PHRASE$id.on", on).apply() }
+
+    /** Own text for the phrase [id] (one variant per line); null goes back to the default text. */
+    fun setPhraseText(id: String, lines: List<String>?) = update {
+        prefs.edit().apply {
+            if (lines == null) remove("$PREFIX_PHRASE$id.text") else putString("$PREFIX_PHRASE$id.text", lines.joinToString("\n"))
+        }.apply()
+    }
+
+    /** All phrases on again, with their default texts. */
+    fun resetPhrases() = update {
+        prefs.edit().apply { prefs.all.keys.filter { it.startsWith(PREFIX_PHRASE) }.forEach(::remove) }.apply()
+    }
+
     fun setWordSet(gameId: String, setId: String) =
         update { prefs.edit().putString(PREFIX_SET + gameId, setId).apply() }
 
@@ -106,8 +131,8 @@ class SettingsStore(context: Context) {
         const val KEY_HOME_ORDER = "home_order"
         const val KEY_HIDDEN = "hidden_games"
         const val KEY_LABELS = "show_labels"
-        const val KEY_INFORMAL = "informal"
         const val KEY_BOARDS = "boards"
+        const val PREFIX_PHRASE = "phrase."
         val json = Json { ignoreUnknownKeys = true }
     }
 }

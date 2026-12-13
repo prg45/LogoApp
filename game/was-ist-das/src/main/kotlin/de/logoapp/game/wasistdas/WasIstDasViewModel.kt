@@ -3,9 +3,11 @@ package de.logoapp.game.wasistdas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.logoapp.core.game.GameSession
+import de.logoapp.core.game.Phrases
 import de.logoapp.core.game.Practice
 import de.logoapp.core.game.PracticePlanner
 import de.logoapp.core.game.RoundResult
+import de.logoapp.core.game.say
 import de.logoapp.core.model.Item
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -42,7 +44,7 @@ class WasIstDasViewModel(private val session: GameSession) : ViewModel(), RoundU
 
     init {
         viewModelScope.launch {
-            val round = NamingRound(session.speaker, session.listener, session.judging, this@WasIstDasViewModel)
+            val round = NamingRound(session.speaker, session.listener, session.judging, this@WasIstDasViewModel, session.phrases)
             items.forEachIndexed { index, item ->
                 _state.update { it.copy(item = item, heard = null, correct = false) }
                 delay(400)
@@ -81,7 +83,7 @@ class WasIstDasViewModel(private val session: GameSession) : ViewModel(), RoundU
 
     fun repeatQuestion() {
         if (_state.value.phase != Phase.WAITING_FOR_ADULT) return
-        viewModelScope.launch { session.speaker.say("Was ist das?") }
+        viewModelScope.launch { session.speaker.say(session.phrases, Phrases.WAS_ASK) }
     }
 
     override fun onCleared() {

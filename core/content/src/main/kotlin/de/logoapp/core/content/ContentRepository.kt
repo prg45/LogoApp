@@ -79,6 +79,30 @@ class ContentRepository(context: Context, private val root: String = "content") 
     /** Back to the bundled word and picture. */
     fun reset(itemId: String) = update { it.copy(edits = it.edits - itemId) }
 
+    /** Brings back the bundled picture of [itemId] and keeps a changed name. */
+    fun resetImage(itemId: String) = update { c ->
+        val edit = c.edits[itemId] ?: return@update c
+        val original = bundled.item(itemId)
+        val nameChanged = edit.word != original.word || edit.article != original.article || edit.syllables != original.syllables
+        c.copy(edits = if (nameChanged) c.edits + (itemId to edit.copy(image = null)) else c.edits - itemId)
+    }
+
+    /** Brings back the bundled name (with article and syllables) of [itemId] and keeps a photo. */
+    fun resetName(itemId: String) = update { c ->
+        val edit = c.edits[itemId] ?: return@update c
+        val original = bundled.item(itemId)
+        c.copy(
+            edits = if (edit.image != null) {
+                c.edits + (itemId to ItemEdit(original.word, original.article, original.syllables, edit.image))
+            } else {
+                c.edits - itemId
+            },
+        )
+    }
+
+    /** Brings back every bundled picture and name; own words stay. */
+    fun resetAll() = update { it.copy(edits = emptyMap()) }
+
     /** Adds a word of the adults' own; returns its id. */
     fun add(word: String, article: Article?, syllables: List<String>, image: String): String {
         val id = "eigen-" + UUID.randomUUID().toString().take(8)

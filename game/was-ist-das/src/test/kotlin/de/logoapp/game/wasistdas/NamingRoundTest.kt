@@ -1,6 +1,7 @@
 package de.logoapp.game.wasistdas
 
 import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.game.PhraseBook
 import de.logoapp.core.model.Article
 import de.logoapp.core.model.Item
 import de.logoapp.core.speech.HeardWord
@@ -60,7 +61,7 @@ class NamingRoundTest {
     fun correctOnFirstTry() = runTest {
         val speaker = FakeSpeaker()
         val listener = FakeListener(words("kanne"))
-        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), Random(1))
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), PhraseBook(random = Random(1)))
             .play(kanne, listOf(tanne), emptyList(), firstRound = true)
         assertTrue(result.solved)
         assertEquals(1, result.attempts)
@@ -72,7 +73,7 @@ class NamingRoundTest {
     fun confusionGetsContrastThenSuccess() = runTest {
         val speaker = FakeSpeaker()
         val listener = FakeListener(words("tanne"), words("kanne"))
-        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), Random(1))
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), PhraseBook(random = Random(1)))
             .play(kanne, listOf(tanne), emptyList(), firstRound = false)
         assertTrue(result.solved)
         assertEquals(2, result.attempts)
@@ -84,7 +85,7 @@ class NamingRoundTest {
         val speaker = FakeSpeaker()
         val listener = FakeListener(words("[unk]"), words("[unk]"), words("[unk]"))
         val ui = FakeUi()
-        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, ui, Random(1))
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, ui, PhraseBook(random = Random(1)))
             .play(kanne, listOf(tanne), emptyList(), firstRound = false)
         assertFalse(result.solved)
         assertEquals(3, listener.expectedLists.size)
@@ -98,7 +99,7 @@ class NamingRoundTest {
     fun repeatingAfterTheModelIsAcknowledgedButNotSolved() = runTest {
         val speaker = FakeSpeaker()
         val listener = FakeListener(words("[unk]"), words("[unk]"), words("kanne"))
-        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), Random(1))
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), PhraseBook(random = Random(1)))
             .play(kanne, listOf(tanne), emptyList(), firstRound = false)
         assertFalse(result.solved)
         assertEquals("Genau. Das ist die Kanne.", speaker.said.last())
@@ -108,7 +109,7 @@ class NamingRoundTest {
     fun adultModeAfterTwoMissesSaysTheWordAgain() = runTest {
         val speaker = FakeSpeaker()
         val ui = FakeUi(AdultAnswer.AGAIN, AdultAnswer.AGAIN, AdultAnswer.AGAIN)
-        val result = NamingRound(speaker, null, JudgingMode.ADULT, ui, Random(1))
+        val result = NamingRound(speaker, null, JudgingMode.ADULT, ui, PhraseBook(random = Random(1)))
             .play(kanne, emptyList(), emptyList(), firstRound = false)
         assertFalse(result.solved)
         assertEquals(3, ui.asked)
@@ -120,7 +121,7 @@ class NamingRoundTest {
     fun firstSilenceIsForgiven() = runTest {
         val listener = FakeListener(RecognitionResult.Silence, words("kanne"))
         val speaker = FakeSpeaker()
-        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), Random(1))
+        val result = NamingRound(speaker, listener, JudgingMode.AUTOMATIC, FakeUi(), PhraseBook(random = Random(1)))
             .play(kanne, emptyList(), emptyList(), firstRound = false)
         assertTrue(result.solved)
         assertEquals(1, result.attempts)
@@ -131,7 +132,7 @@ class NamingRoundTest {
     fun withoutWorkingMicrophoneTheAdultJudges() = runTest {
         val listener = FakeListener(status = ListenerStatus.NO_PERMISSION)
         val ui = FakeUi(AdultAnswer.AGAIN, AdultAnswer.RIGHT)
-        val result = NamingRound(FakeSpeaker(), listener, JudgingMode.AUTOMATIC, ui, Random(1))
+        val result = NamingRound(FakeSpeaker(), listener, JudgingMode.AUTOMATIC, ui, PhraseBook(random = Random(1)))
             .play(kanne, emptyList(), emptyList(), firstRound = false)
         assertTrue(result.solved)
         assertEquals(2, ui.asked)
@@ -141,7 +142,7 @@ class NamingRoundTest {
     @Test
     fun practiceModeRewardsEveryTry() = runTest {
         val ui = FakeUi(AdultAnswer.RIGHT)
-        val result = NamingRound(FakeSpeaker(), null, JudgingMode.PRACTICE, ui, Random(1))
+        val result = NamingRound(FakeSpeaker(), null, JudgingMode.PRACTICE, ui, PhraseBook(random = Random(1)))
             .play(kanne, emptyList(), emptyList(), firstRound = false)
         assertTrue(result.solved)
         assertEquals(Phase.DONE, ui.phases.last())

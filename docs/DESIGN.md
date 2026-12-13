@@ -325,7 +325,7 @@ teapot) and can be replaced by better illustrations later.
   - v0.6:
     - Setting „Wörter unter den Bildern zeigen“ (on by default): off, the start screen and the
       picture boards show pictures only (`LocalShowLabels` in `:core:ui`).
-    - The parent area says „du“ by default; „Sie“ can be chosen (`LocalInformal`, `du()`).
+    - The parent area says „du“ (since 1.0.0 always; the „Sie“ option was removed).
     - YouTube subtitles are switched off: `cc_load_policy: 0`, and the captions module is
       unloaded when the player is ready and whenever playback starts.
     - Not done: downloading YouTube videos for offline use. YouTube offers no way for apps to
@@ -344,6 +344,21 @@ teapot) and can be replaced by better illustrations later.
       Trinken, Spielsachen, Fahrzeuge. A Bildertafel word list arranged before becomes the first
       board „Meine Bildertafel“. New toy words: Buch, Puzzle, Buntstift, Seifenblasen, Drachen,
       Roller, Teddy, Trommel, Würfel.
+  - 1.0.0 (first numbered version; the release holds only the newest signed APK,
+    `LogoApp-<version>-build-<n>.apk`, no debug APK):
+    - Everything the app says besides the words is configurable (parent area › „Ansagen“):
+      `Phrase` catalogue `Phrases.ALL` in `:core:game`, the adult's choices (`PhraseChoice`:
+      on/off, own lines) in the settings (`phrase.<id>.on`, `phrase.<id>.text`), applied by
+      `PhraseBook`, which every `GameSession` carries. Several lines are variants (one chosen
+      at random). Placeholders in square brackets ([Wort], [Wort mit Artikel], [Sterne] …);
+      [Lob] and [Mutmacher] stand for a line of the shared praise and encouragement phrases.
+      An empty or switched-off phrase says nothing. „▶ Anhören“ plays it with sample words.
+    - Bundled pictures cannot be lost: each changed bundled word shows „↺ Original“; the
+      editor shows the original and restores image and/or name separately
+      (`ContentRepository.resetImage`, `resetName`); „Alle Originale wiederherstellen“
+      (`resetAll`) keeps own words.
+    - „?“ buttons (`HelpButton` in `:core:ui`, texts in `HelpTexts`) on every section and page
+      of the parent area open detailed explanations.
   - Word choice from progress (`PracticePlanner` in `:core:game`, difficulty in
     `:core:progress`; switch „Schwierige Wörter öfter üben“ in the parent area, on by default):
     - Per game, each word's last four rounds score 0 (first try), 0.5 (solved later) or

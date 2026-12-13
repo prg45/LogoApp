@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import de.logoapp.core.game.GameSession
 import de.logoapp.core.game.Phrases
 import de.logoapp.core.game.RoundResult
+import de.logoapp.core.game.say
 import de.logoapp.core.model.Item
 import de.logoapp.core.ui.CardState
 import kotlinx.coroutines.Job
@@ -30,6 +31,7 @@ class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
     private val pack = session.content.pack
     private val rounds = RoundPlanner.plan(pack.pairsOf(session.wordSet), session.rounds, session.practice)
     private val speaker = session.speaker
+    private val phrases = session.phrases
 
     private val _state = MutableStateFlow(HoerGenauState(totalRounds = rounds.size))
     val state: StateFlow<HoerGenauState> = _state.asStateFlow()
@@ -41,7 +43,7 @@ class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
 
     init {
         launchStep {
-            speaker.say("Hör genau! Ich sage ein Wort. Tippe auf das richtige Bild.")
+            speaker.say(phrases, Phrases.HOER_INTRO)
             startRound()
         }
     }
@@ -62,7 +64,7 @@ class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
             it.copy(round = round, leftState = CardState.NORMAL, rightState = CardState.NORMAL)
         }
         delay(400)
-        speaker.say("Zeig mir: ${round.target.word}!")
+        speaker.say(phrases, Phrases.HOER_ASK, Phrases.WORD to round.target.word)
     }
 
     fun repeat() {
@@ -87,7 +89,7 @@ class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
         mark(round, round.target, CardState.CORRECT, others = CardState.DIMMED)
         results += RoundResult(round.target.id, attempts, solved = true)
         _state.update { it.copy(stars = it.stars + 1) }
-        speaker.say("${Phrases.praise()} Das ist ${round.target.withArticle}.")
+        speaker.say(phrases, Phrases.HOER_RIGHT, Phrases.WORD to round.target.word, Phrases.WORD_ARTICLE to round.target.withArticle)
         delay(600)
         next()
     }
@@ -95,13 +97,13 @@ class HoerGenauViewModel(private val session: GameSession) : ViewModel() {
     private suspend fun onWrong(round: Round) {
         mark(round, round.other, CardState.WRONG, others = CardState.NORMAL)
         if (attempts < 2) {
-            speaker.say("Das ist ${round.other.withArticle}. Hör noch mal: ${round.target.word}.")
+            speaker.say(phrases, Phrases.HOER_WRONG, Phrases.WORD to round.target.word, Phrases.OTHER_ARTICLE to round.other.withArticle)
             mark(round, round.other, CardState.NORMAL, others = CardState.NORMAL)
         } else {
             // Show the answer instead of letting the child guess on and on.
             mark(round, round.target, CardState.CORRECT, others = CardState.DIMMED)
             results += RoundResult(round.target.id, attempts, solved = false)
-            speaker.say("${Phrases.encourage()} Hier ist ${round.target.withArticle}.")
+            speaker.say(phrases, Phrases.HOER_SHOWN, Phrases.WORD to round.target.word, Phrases.WORD_ARTICLE to round.target.withArticle)
             delay(600)
             next()
         }

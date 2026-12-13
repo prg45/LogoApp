@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import de.logoapp.core.ui.LocalInformal
 import de.logoapp.core.ui.LocalShowLabels
 import de.logoapp.core.ui.LogoTheme
 import de.logoapp.ui.CelebrationScreen
@@ -43,7 +42,6 @@ class MainActivity : ComponentActivity() {
             LogoTheme {
                 CompositionLocalProvider(
                     LocalShowLabels provides settings.showLabels,
-                    LocalInformal provides settings.informal,
                 ) {
                     val screen by app.screen.collectAsStateWithLifecycle()
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

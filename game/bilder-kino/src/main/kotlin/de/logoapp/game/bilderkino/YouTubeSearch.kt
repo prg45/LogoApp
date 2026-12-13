@@ -37,8 +37,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import de.logoapp.core.ui.HelpButton
 import de.logoapp.core.ui.LogoColors
-import de.logoapp.core.ui.du
 
 /**
  * YouTube's mobile site inside the parent area, to find a video for [word]: search, open a video,
@@ -114,6 +114,14 @@ internal fun YouTubeSearch(word: String, onPick: (Video.YouTube) -> Unit, onCanc
                     modifier = Modifier.weight(1f),
                 )
                 Button(onClick = { web.loadUrl(YouTubeLinks.searchUrl(query)) }, enabled = query.isNotBlank()) { Text("Suchen") }
+                HelpButton(
+                    "YouTube durchsuchen",
+                    "Suche nach einem passenden Video, z. B. „Katze miaut“ oder „Feuerwehrauto Sirene“. " +
+                        "Tippe ein Video an, sieh es dir kurz an und tippe dann unten auf „Dieses Video nehmen“.\n\n" +
+                        "Kurze Videos (unter einer Minute) mit echten Geräuschen gefallen kleinen Kindern meist am besten. " +
+                        "Dein Kind sieht diese Suche nie, nur das gewählte Video.\n\n" +
+                        "„‹ Abbrechen“ schließt die Suche, ohne etwas zu ändern.",
+                )
             }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth()) else Box(Modifier.padding(top = 4.dp))
             AndroidView(factory = { web }, modifier = Modifier.weight(1f).fillMaxWidth())
@@ -125,10 +133,7 @@ internal fun YouTubeSearch(word: String, onPick: (Video.YouTube) -> Unit, onCanc
                 val id = videoId
                 Text(
                     when {
-                        id == null -> du(
-                            "Such ein Video und öffne es. Dann kannst du es hier für „$word“ übernehmen.",
-                            "Suchen Sie ein Video und öffnen Sie es. Dann können Sie es hier für „$word“ übernehmen.",
-                        )
+                        id == null -> "Such ein Video und öffne es. Dann kannst du es hier für „$word“ übernehmen."
                         title != null -> "Gewählt: $title"
                         else -> "Gewählt: Video $id"
                     },

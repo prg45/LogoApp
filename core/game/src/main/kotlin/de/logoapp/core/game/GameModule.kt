@@ -101,6 +101,8 @@ class GameSession(
     val practice: Practice = Practice.NONE,
     /** The picture boards, for games with [GameModule.usesBoards]. */
     val boards: List<Board> = emptyList(),
+    /** What the app says, as the adult set it up (see [Phrases]). */
+    val phrases: PhraseBook = PhraseBook(),
 ) {
     val content: ContentRepository get() = services.content
     val speaker: Speaker get() = services.speaker

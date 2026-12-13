@@ -22,13 +22,13 @@ import de.logoapp.core.progress.RoundRecord
 import de.logoapp.core.progress.SessionRecord
 import de.logoapp.core.speech.Speaker
 import de.logoapp.core.speech.SpeakerStatus
-import de.logoapp.core.ui.LocalInformal
 import de.logoapp.core.ui.LocalShowLabels
 import de.logoapp.core.ui.LogoTheme
 import de.logoapp.game.hoergenau.HoerGenauGame
 import de.logoapp.game.silbentrommel.SilbenTrommelGame
 import de.logoapp.game.wasistdas.WasIstDasGame
 import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.game.Phrases
 import de.logoapp.ui.CelebrationScreen
 import de.logoapp.ui.HomeScreen
 import de.logoapp.ui.ParentPage
@@ -101,6 +101,24 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "w1280dp-h2600dp-port-xhdpi")
     fun parentsGames() = shot("parents-games") { ParentScreen(AppViewModel(context), initialTab = ParentTab.GAMES) }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h2600dp-port-xhdpi")
+    fun parentsPhrases() {
+        val app = AppViewModel(context)
+        app.settings.setPhraseText(Phrases.WELCOME.id, listOf("Hallo Mia! Womit möchtest du spielen?", "Schön, dass du da bist!"))
+        app.settings.setPhraseOn(Phrases.HOER_INTRO.id, false)
+        shot("parents-phrases") { ParentScreen(app, initialTab = ParentTab.PHRASES) }
+        app.settings.resetPhrases()
+    }
+
+    @Test
+    fun parentsHelp() {
+        shot("parents-help") { ParentScreen(AppViewModel(context)) }
+        compose.onNodeWithContentDescription("Hilfe: Sprachausgabe").performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parents-help.png")
+    }
 
     @Test
     fun parentsPictures() {
@@ -243,25 +261,6 @@ class ScreenshotTest {
             CompositionLocalProvider(LocalShowLabels provides false) { BildertafelGame.Play(session, onFinish = {}, onQuit = {}) }
         }
         compose.onNodeWithText("Trinken").assertDoesNotExist()
-    }
-
-    /** The parent area says „du“ unless „Sie“ is chosen. */
-    @Test
-    fun parentAreaSaysDuByDefault() {
-        val app = AppViewModel(context)
-        compose.setContent {
-            val settings by app.settings.settings.collectAsState()
-            LogoTheme {
-                CompositionLocalProvider(LocalInformal provides settings.informal) {
-                    ParentScreen(app, initialTab = ParentTab.PICTURES)
-                }
-            }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithText("Tippe auf ein Bild", substring = true).assertExists()
-        compose.runOnIdle { app.settings.setInformal(false) }
-        compose.waitForIdle()
-        compose.onNodeWithText("Tippen Sie auf ein Bild", substring = true).assertExists()
     }
 
     @Test

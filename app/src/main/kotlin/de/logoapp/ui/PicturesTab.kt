@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -71,16 +72,35 @@ import de.logoapp.core.model.Article
 import de.logoapp.core.model.Customization
 import de.logoapp.core.model.ItemEdit
 import de.logoapp.core.speech.ListenerStatus
+import de.logoapp.core.ui.HelpButton
 import de.logoapp.core.ui.LogoColors
 import kotlinx.coroutines.launch
 import kotlin.math.max
-import de.logoapp.core.ui.du
 
 /** Every word with its picture; tap one to change it, or add a new one. */
 @Composable
 internal fun PicturesTab(app: AppViewModel, onEdit: (String?) -> Unit) {
     val pack by app.content.packs.collectAsStateWithLifecycle()
     val custom by app.content.customization.collectAsStateWithLifecycle()
+    // Item id (or RESTORE_ALL) waiting for confirmation.
+    var restoring by remember { mutableStateOf<String?>(null) }
+    restoring?.let { id ->
+        val all = id == RESTORE_ALL
+        AlertDialog(
+            onDismissRequest = { restoring = null },
+            title = { Text(if (all) "Alle Originale wiederherstellen?" else "„${app.content.bundled.item(id).word}“ wiederherstellen?") },
+            text = {
+                Text(
+                    if (all) "Alle mitgelieferten Wörter bekommen wieder ihr ausgeliefertes Bild und ihren Namen. Deine eigenen Fotos dafür werden gelöscht. Eigene neue Wörter bleiben."
+                    else "Bild und Name werden wie ausgeliefert. Ein eigenes Foto für dieses Wort wird gelöscht.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { if (all) app.content.resetAll() else app.content.reset(id); restoring = null }) { Text("Wiederherstellen") }
+            },
+            dismissButton = { TextButton(onClick = { restoring = null }) { Text("Abbrechen") } },
+        )
+    }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(150.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -91,19 +111,28 @@ internal fun PicturesTab(app: AppViewModel, onEdit: (String?) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    du(
-                        "Tippe auf ein Bild, um es durch ein Foto zu ersetzen oder das Wort zu ändern. " +
+                    "Tippe auf ein Bild, um es durch ein Foto zu ersetzen oder das Wort zu ändern. " +
                             "Fotos von echten Dingen aus dem Alltag deines Kindes (der eigene Becher, das Lieblingsauto) " +
                             "sind oft leichter zu verstehen als Zeichnungen. Welche Wörter ein Spiel benutzt, " +
                             "stellst du unter „Spiele“ ein.",
-                        "Tippen Sie auf ein Bild, um es durch ein Foto zu ersetzen oder das Wort zu ändern. " +
-                            "Fotos von echten Dingen aus dem Alltag Ihres Kindes (der eigene Becher, das Lieblingsauto) " +
-                            "sind oft leichter zu verstehen als Zeichnungen. Welche Wörter ein Spiel benutzt, " +
-                            "stellen Sie unter „Spiele“ ein.",
-                    ),
                     modifier = Modifier.weight(1f),
                 )
                 Button(onClick = { onEdit(null) }) { Text("+ Neues Wort mit Foto") }
+                HelpButton("Bilder & Wörter", HelpTexts.PICTURES)
+            }
+        }
+        if (custom.edits.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(
+                        "${custom.edits.size} mitgelieferte ${if (custom.edits.size == 1) "Wort ist" else "Wörter sind"} geändert. " +
+                            "Die ausgelieferten Bilder und Namen bleiben immer in der App und lassen sich jederzeit zurückholen: " +
+                            "einzeln mit „↺ Original“ oder alle auf einmal.",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedButton(onClick = { restoring = RESTORE_ALL }) { Text("Alle Originale wiederherstellen") }
+                }
             }
         }
         items(pack.items, key = { it.id }) { item ->
@@ -116,15 +145,16 @@ internal fun PicturesTab(app: AppViewModel, onEdit: (String?) -> Unit) {
                         modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                     )
                     Text(item.word, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        when {
-                            item.category == Customization.OWN_CATEGORY -> "eigenes Wort"
-                            changed -> "geändert"
-                            else -> " "
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = LogoColors.Muted,
-                    )
+                    if (item.id in custom.edits) {
+                        TextButton(onClick = { restoring = item.id }) { Text("↺ Original") }
+                    } else {
+                        Text(
+                            if (item.category == Customization.OWN_CATEGORY) "eigenes Wort" else " ",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LogoColors.Muted,
+                            modifier = Modifier.padding(vertical = 12.dp),
+                        )
+                    }
                 }
             }
         }
@@ -194,7 +224,7 @@ internal fun ItemEditor(app: AppViewModel, itemId: String?, forGame: GameModule?
         itemId == null -> "Neues Wort"
         else -> "„${original?.word ?: itemId}“ ändern"
     }
-    SubPage(title, onBack = onDone) {
+    SubPage(title, onBack = onDone, help = HelpTexts.ITEM_EDITOR) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(shape = MaterialTheme.shapes.large, color = LogoColors.Surface, shadowElevation = 4.dp, modifier = Modifier.size(320.dp)) {
@@ -275,15 +305,13 @@ internal fun ItemEditor(app: AppViewModel, itemId: String?, forGame: GameModule?
                     }
                 }
                 problem?.let { Text(it, color = LogoColors.Retry) }
+                if (bundled && edited) OriginalPanel(app, itemId!!, onDone)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = word.isNotBlank() && (itemId != null || photo != null), onClick = {
                         save(app, itemId, original?.image, word.trim(), article, syllables, photo, bundled, useIn)
                         onDone()
                     }) { Text("Speichern") }
                     OutlinedButton(onClick = onDone) { Text("Abbrechen") }
-                    if (bundled && edited) {
-                        TextButton(onClick = { app.content.reset(itemId!!); onDone() }) { Text("Original wiederherstellen") }
-                    }
                     if (itemId != null && !bundled) {
                         TextButton(onClick = { confirmDelete = true }) { Text("Wort löschen", color = LogoColors.Retry) }
                     }
@@ -419,3 +447,40 @@ private fun PhotoCropper(source: Bitmap, onCancel: () -> Unit, onDone: (Bitmap) 
 
 /** Prefix of a board in the editor's „Verwenden in“ choices. */
 private const val BOARD_CHOICE = "board:"
+
+private const val RESTORE_ALL = "*"
+
+/** For a changed bundled word: how it was shipped, and ways back to it (picture, name or both). */
+@Composable
+private fun OriginalPanel(app: AppViewModel, itemId: String, onDone: () -> Unit) {
+    val original = app.content.bundled.item(itemId)
+    val edit = app.content.customization.value.edits[itemId] ?: return
+    val nameChanged = edit.word != original.word || edit.article != original.article || edit.syllables != original.syllables
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Image(
+                remember(original.image) { app.content.image(original).asImageBitmap() },
+                contentDescription = null,
+                modifier = Modifier.size(80.dp),
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("So wurde es ausgeliefert: ${original.withArticle}", style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (edit.image != null && nameChanged) {
+                        OutlinedButton(onClick = { app.content.resetImage(itemId); onDone() }) { Text("Nur Bild wiederherstellen") }
+                        OutlinedButton(onClick = { app.content.resetName(itemId); onDone() }) { Text("Nur Namen wiederherstellen") }
+                    }
+                    OutlinedButton(onClick = { app.content.reset(itemId); onDone() }) {
+                        Text(
+                            when {
+                                edit.image != null && nameChanged -> "Bild und Namen wiederherstellen"
+                                edit.image != null -> "Bild wiederherstellen"
+                                else -> "Namen wiederherstellen"
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

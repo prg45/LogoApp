@@ -46,7 +46,7 @@ jobs:
           echo "LOGOAPP_KEYSTORE_PASSWORD=$SIGNING_PASSPHRASE" >> "$GITHUB_ENV"
 
       - name: Build and test
-        run: ./gradlew --console=plain assembleRelease assembleDebug testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
+        run: ./gradlew --console=plain assembleRelease testDebugUnitTest :core:model:test :core:speech:test :core:progress:test
 
       - name: Check that the app requests only the expected permissions
         # Microphone (speech recognition, on the device) and internet (only for YouTube videos
@@ -62,18 +62,20 @@ jobs:
             exit 1
           fi
 
-      # The release build (shrunk with R8) is the one to install. The debug build is larger but
-      # signed with the same key, as a fallback should shrinking ever break something.
-      - name: Name the APKs
+      # The file name carries the version (from app/build.gradle.kts) and the build number.
+      - name: Name the APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "LogoApp-build-${{ github.run_number }}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "LogoApp-build-${{ github.run_number }}-debug.apk"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
+          version=$("$AAPT" dump badging app/build/outputs/apk/release/app-release.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "APK=LogoApp-$version-build-${{ github.run_number }}.apk" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/release/app-release.apk "LogoApp-$version-build-${{ github.run_number }}.apk"
 
-      - name: Upload APKs
+      - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: LogoApp-apk
-          path: LogoApp-build-${{ github.run_number }}*.apk
+          path: ${{ env.APK }}
 
       # Every build of main replaces the release "Neueste Version" on the repository's front page.
       - name: Publish APK as release
@@ -82,11 +84,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest "LogoApp-build-${{ github.run_number }}.apk" \
-            "LogoApp-build-${{ github.run_number }}-debug.apk" \
+          gh release create latest "$APK" \
             --target "${{ github.sha }}" \
-            --title "Neueste Version (Build ${{ github.run_number }})" \
-            --notes "Automatisch gebaut aus dem Stand ${GITHUB_SHA::12} von main. Installation: LogoApp-build-${{ github.run_number }}.apk auf das Tablet laden und öffnen (Installation aus dieser Quelle erlauben). Die Datei „-debug“ ist nur eine größere Ersatzversion." \
+            --title "LogoApp $APP_VERSION (Build ${{ github.run_number }})" \
+            --notes "Automatisch gebaut aus dem Stand ${GITHUB_SHA::12} von main. Installation: $APK auf das Tablet laden und öffnen (Installation aus dieser Quelle erlauben). Ältere Versionen werden nicht aufbewahrt." \
             --latest
 
       - name: Upload screenshots

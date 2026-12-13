@@ -1,6 +1,8 @@
 package de.logoapp.game.wasistdas
 
 import de.logoapp.core.game.JudgingMode
+import de.logoapp.core.game.Phrase
+import de.logoapp.core.game.PhraseBook
 import de.logoapp.core.game.Phrases
 import de.logoapp.core.game.RoundResult
 import de.logoapp.core.model.Item
@@ -10,7 +12,6 @@ import de.logoapp.core.speech.Listener
 import de.logoapp.core.speech.ListenerStatus
 import de.logoapp.core.speech.RecognitionResult
 import de.logoapp.core.speech.Speaker
-import kotlin.random.Random
 
 /** What the screen shows during a round. */
 enum class Phase {
@@ -44,7 +45,7 @@ class NamingRound(
     private val listener: Listener?,
     private val mode: JudgingMode,
     private val ui: RoundUi,
-    private val random: Random = Random,
+    private val phrases: PhraseBook = PhraseBook(),
 ) {
     private var attempts = 0
     private var solved = false
@@ -53,7 +54,7 @@ class NamingRound(
     suspend fun play(item: Item, partners: List<Item>, distractors: List<Item>, firstRound: Boolean): RoundResult {
         attempts = 0
         solved = false
-        say(if (firstRound) "Was ist das? Sag es ganz laut!" else "Was ist das?")
+        say(if (firstRound) Phrases.WAS_FIRST else Phrases.WAS_ASK)
         when (effectiveMode(item)) {
             JudgingMode.AUTOMATIC -> automatic(item, partners, distractors)
             JudgingMode.ADULT -> adult(item)
@@ -94,7 +95,7 @@ class NamingRound(
                 Judgement.Silence -> {
                     silences++
                     if (silences < 2) {
-                        say("Sag es ruhig laut!")
+                        say(Phrases.WAS_LOUDER)
                         continue
                     }
                     attempts++
@@ -102,21 +103,21 @@ class NamingRound(
                 is Judgement.Confused -> {
                     attempts++
                     if (attempts < MAX_ATTEMPTS) {
-                        say("${Phrases.encourage()} Das klang wie ${judgement.heard.replaceFirstChar { it.uppercase() }}. Hör mal: ${item.word}.")
+                        say(Phrases.WAS_CONFUSED, Phrases.WORD to item.word, Phrases.HEARD to judgement.heard.replaceFirstChar { it.uppercase() })
                         continue
                     }
                 }
                 Judgement.Unclear -> {
                     attempts++
                     if (attempts < MAX_ATTEMPTS) {
-                        say("Sag es noch einmal!")
+                        say(Phrases.WAS_AGAIN)
                         continue
                     }
                 }
             }
             // Out of attempts: say the word and let the child repeat it once. Repeating is
             // acknowledged, but the round counts as not solved (no star, no green frame).
-            say("Das ist ${item.withArticle}. Sag mal: ${item.word}!")
+            say(Phrases.WAS_MODEL, Phrases.WORD to item.word, Phrases.WORD_ARTICLE to item.withArticle)
             ui.show(Phase.LISTENING)
             val last = listener.listen(expected)
             ui.show(Phase.TALKING, heard = describe(last))
@@ -133,11 +134,11 @@ class NamingRound(
             ui.show(Phase.TALKING)
             if (answer == AdultAnswer.RIGHT) return success(item)
             if (attempts < MAX_ATTEMPTS) {
-                say("Hör mal: ${item.word}. Jetzt du!")
+                say(Phrases.WAS_ADULT_AGAIN, Phrases.WORD to item.word)
             } else {
                 // As in automatic mode: say the word, the child repeats, the adult taps
                 // ✓ (repeated) or ↻ (not this time).
-                say("Das ist ${item.withArticle}. Sag mal: ${item.word}!")
+                say(Phrases.WAS_MODEL, Phrases.WORD to item.word, Phrases.WORD_ARTICLE to item.withArticle)
                 ui.show(Phase.WAITING_FOR_ADULT)
                 val repeated = ui.awaitAdult(allowAgain = true) == AdultAnswer.RIGHT
                 ui.show(Phase.TALKING)
@@ -153,23 +154,23 @@ class NamingRound(
         attempts = 1
         solved = true
         ui.show(Phase.TALKING)
-        say("${Phrases.praise(random)} Das ist ${item.withArticle}.")
+        say(Phrases.WAS_RIGHT, Phrases.WORD to item.word, Phrases.WORD_ARTICLE to item.withArticle)
     }
 
     private suspend fun success(item: Item) {
         solved = true
         ui.show(Phase.DONE)
-        say("${Phrases.praise(random)} Das ist ${item.withArticle}.")
+        say(Phrases.WAS_RIGHT, Phrases.WORD to item.word, Phrases.WORD_ARTICLE to item.withArticle)
     }
 
     /** End of a round the child did not solve: the answer is said once more, calmly. */
     private suspend fun close(item: Item, repeated: Boolean) {
-        say(if (repeated) "Genau. Das ist ${item.withArticle}." else "Das ist ${item.withArticle}.")
+        say(if (repeated) Phrases.WAS_REPEATED else Phrases.WAS_NOT_REPEATED, Phrases.WORD to item.word, Phrases.WORD_ARTICLE to item.withArticle)
     }
 
-    private suspend fun say(text: String) {
+    private suspend fun say(phrase: Phrase, vararg values: Pair<String, String>) {
         ui.show(Phase.TALKING)
-        speaker.say(text)
+        phrases.text(phrase, *values)?.let { speaker.say(it) }
     }
 
     /** Short text for the adult: what the app heard. */

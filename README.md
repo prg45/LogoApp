@@ -15,8 +15,10 @@ adult. It is meant to support speech therapy, not to replace it.
 - **Bilder-Kino** – the same, then a video chosen by the parents plays (a YouTube video,
   found in the parent area, or a video file on the tablet).
 
-Parents can replace pictures with photos, add words, choose and order each game's words,
-and edit the word pairs.
+Parents can replace pictures with photos (the bundled pictures and names can always be
+restored), add words, choose and order each game's words, edit the word pairs, and change
+or switch off everything the app says (greeting, tasks, praise). „?“ buttons in the parent
+area explain each setting.
 
 The app works offline except for YouTube videos (the internet permission is used only for
 them) and stores no recordings.
@@ -26,9 +28,9 @@ Design, plans and decisions: [`docs/DESIGN.md`](docs/DESIGN.md).
 Picture credits: [`docs/ASSETS.md`](docs/ASSETS.md).
 
 ## Install on a tablet
-1. Open **[Releases › Neueste Version](../../releases/latest)** (also linked on the right-hand
-   side of the repository's front page) and download `LogoApp-build-….apk`. Every push to
-   `main` replaces it with a fresh build. (Each build is also available as an artifact at
+1. Open the **[latest release](../../releases/latest)** („LogoApp 1.0.0 (Build …)“, also linked on
+   the right-hand side of the repository's front page) and download `LogoApp-1.0.0-build-….apk`.
+   Every push to `main` replaces it with a fresh build; older builds are not kept. (Each build is also available as an artifact at
    the bottom of its run under **Actions › Build**; that needs a GitHub login.)
 2. Open the APK on the tablet, e.g. directly in the tablet's browser (allow installing
    apps from this source when asked).

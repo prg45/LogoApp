@@ -1,5 +1,7 @@
 package de.logoapp.game.bilderkino
 
+import de.logoapp.core.game.Phrases
+import de.logoapp.core.game.say
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -44,6 +46,7 @@ import de.logoapp.core.game.SessionResult
 import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.Item
 import de.logoapp.core.model.WordSet
+import de.logoapp.core.ui.HelpButton
 import de.logoapp.core.ui.LogoColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -80,7 +83,7 @@ object BilderKinoGame : GameModule {
         var playing by remember { mutableStateOf<Video?>(null) }
         var talking by remember { mutableStateOf<Job?>(null) }
 
-        LaunchedEffect(Unit) { session.speaker.say("Tippe auf ein Bild!") }
+        LaunchedEffect(Unit) { session.speaker.say(session.phrases, Phrases.KINO_TAP) }
 
         val video = playing
         if (video != null) {
@@ -110,6 +113,20 @@ object BilderKinoGame : GameModule {
         }
     }
 
+    private const val VIDEO_HELP = """
+Im Bilder-Kino tippt dein Kind auf ein Bild, die App sagt das Wort und spielt danach das Video dazu ab. Ohne Video sagt sie nur das Wort.
+
+„YouTube durchsuchen“ öffnet eine YouTube-Suche mit dem Wort. Spiele ein Video an und tippe auf „Dieses Video nehmen“.
+
+„Link einfügen“: In der YouTube-App bei einem Video auf „Teilen“ › „Link kopieren“ tippen und den Link hier einfügen.
+
+„Video vom Tablet“: ein gespeichertes Video, z. B. selbst gefilmt (die Katze der Nachbarin, das Auto vor dem Haus). Das geht ohne Internet und ohne Werbung.
+
+YouTube-Videos laufen im eingebetteten YouTube-Player, ohne Untertitel. Manche Videos erlauben das Einbetten nicht, und vor manchen zeigt YouTube Werbung. Tippen im Video ist gesperrt, damit dein Kind nicht zu anderen Videos gelangt. Darum jedes Video einmal mit „Testen“ ansehen.
+
+Das Video schließt sich am Ende selbst. Vorher schließt es, wenn man 1,5 Sekunden lang irgendwo auf den Bildschirm drückt.
+"""
+
     @Composable
     override fun ParentSettings(items: List<Item>, content: ContentRepository) {
         val context = LocalContext.current
@@ -131,6 +148,10 @@ object BilderKinoGame : GameModule {
             store.set(item.id, Video.File(uri.toString(), name))
         }
 
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Videos", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            HelpButton("Videos im Bilder-Kino", VIDEO_HELP)
+        }
         Text(
             "Zu jedem Bild kann ein Video gehören: ein YouTube-Video (braucht Internet; über „YouTube durchsuchen“ " +
                 "finden oder als Link aus der YouTube-App einfügen) oder ein Video, " +

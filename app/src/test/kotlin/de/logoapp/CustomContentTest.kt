@@ -3,6 +3,7 @@ package de.logoapp
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import de.logoapp.core.content.ContentRepository
+import de.logoapp.core.game.Phrases
 import de.logoapp.core.model.Article
 import de.logoapp.core.model.ItemEdit
 import de.logoapp.game.bilderkino.BilderKinoGame
@@ -53,6 +54,43 @@ class CustomContentTest {
         content.reset("ball")
         assertEquals("images/ball.png", content.pack.item("ball").image)
         assertEquals(0, photoFiles())
+    }
+
+    @Test
+    fun imageAndNameOfABundledWordCanBeRestoredSeparately() {
+        val content = ContentRepository(context)
+        content.edit("ball", ItemEdit("Fußball", Article.DER, listOf("Fuß", "ball"), content.savePhoto(photo())))
+        content.edit("auto", ItemEdit("Wagen", Article.DER, listOf("Wa", "gen"), content.savePhoto(photo())))
+
+        content.resetImage("ball")
+        assertEquals("images/ball.png", content.pack.item("ball").image)
+        assertEquals("the name stays", "Fußball", content.pack.item("ball").word)
+
+        content.resetName("ball")
+        assertEquals("Ball", content.pack.item("ball").word)
+        assertFalse("nothing changed any more", "ball" in content.customization.value.edits)
+
+        content.resetName("auto")
+        assertEquals("Auto", content.pack.item("auto").word)
+        assertTrue("the photo stays", content.pack.item("auto").hasUserImage)
+
+        val own = content.add("Oma", null, listOf("O", "ma"), content.savePhoto(photo()))
+        content.resetAll()
+        assertEquals("images/auto.png", content.pack.item("auto").image)
+        assertEquals("own words stay", "Oma", content.pack.item(own).word)
+        assertEquals("only the own word's photo is left", 1, photoFiles())
+    }
+
+    @Test
+    fun phrasesAreStored() {
+        val app = AppViewModel(context)
+        app.settings.setPhraseText(Phrases.WELCOME.id, listOf("Hallo Mia!", "Schön, dass du da bist!"))
+        app.settings.setPhraseOn(Phrases.HOER_INTRO.id, false)
+        val reopened = SettingsStore(context).settings.value.phraseBook
+        assertEquals(listOf("Hallo Mia!", "Schön, dass du da bist!"), reopened.lines(Phrases.WELCOME))
+        assertNull(reopened.text(Phrases.HOER_INTRO))
+        app.settings.resetPhrases()
+        assertEquals(Phrases.WELCOME.default, SettingsStore(context).settings.value.phraseBook.lines(Phrases.WELCOME))
     }
 
     @Test

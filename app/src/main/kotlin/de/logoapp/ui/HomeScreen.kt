@@ -1,5 +1,7 @@
 package de.logoapp.ui
 
+import de.logoapp.core.game.Phrases
+import de.logoapp.core.game.say
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,7 +80,7 @@ fun HomeScreen(app: AppViewModel) {
     }
 
     LaunchedEffect(status) {
-        if (status == SpeakerStatus.READY) app.speaker.say("Hallo! Womit möchtest du spielen?")
+        if (status == SpeakerStatus.READY) app.speaker.say(app.settings.settings.value.phraseBook, Phrases.WELCOME)
     }
 
     Column(Modifier.fillMaxSize().padding(32.dp)) {

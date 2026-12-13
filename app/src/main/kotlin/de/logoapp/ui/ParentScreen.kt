@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -46,6 +47,7 @@ import de.logoapp.AppViewModel
 import de.logoapp.GameRegistry
 import de.logoapp.core.game.JudgingMode
 import de.logoapp.core.progress.ProgressStats
+import de.logoapp.core.ui.HelpButton
 import de.logoapp.core.ui.LogoColors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -63,7 +65,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import de.logoapp.core.game.GameModule
-import de.logoapp.core.ui.du
 /** Pages of the parent area besides the four tabs. */
 sealed interface ParentPage {
     data object Tabs : ParentPage
@@ -83,7 +84,9 @@ sealed interface ParentPage {
     data class EditBoard(val game: GameModule, val boardId: String) : ParentPage
 }
 
-enum class ParentTab(val title: String) { GENERAL("Allgemein"), GAMES("Spiele"), PICTURES("Bilder & Wörter"), PROGRESS("Fortschritt") }
+enum class ParentTab(val title: String) {
+    GENERAL("Allgemein"), GAMES("Spiele"), PICTURES("Bilder & Wörter"), PHRASES("Ansagen"), PROGRESS("Fortschritt")
+}
 
 /** Parent area: settings and progress for the adult. Only reachable through the parent gate. */
 @Composable
@@ -116,6 +119,8 @@ fun ParentScreen(app: AppViewModel, initialTab: ParentTab = ParentTab.GENERAL, i
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Elternbereich", style = MaterialTheme.typography.displaySmall)
+                Spacer(Modifier.width(16.dp))
+                HelpButton("Der Elternbereich", HelpTexts.PARENT_AREA)
                 Spacer(Modifier.weight(1f))
                 Button(onClick = app::home) { Text("Fertig") }
             }
@@ -137,7 +142,8 @@ fun ParentScreen(app: AppViewModel, initialTab: ParentTab = ParentTab.GENERAL, i
                         )
                     }
                     ParentTab.PICTURES -> PicturesTab(app, onEdit = { page = ParentPage.EditItem(it) })
-                    ParentTab.PROGRESS -> TabColumn { Section("Fortschritt") { ProgressOverview(app) } }
+                    ParentTab.PHRASES -> TabColumn { PhrasesTab(app) }
+                    ParentTab.PROGRESS -> TabColumn { Section("Fortschritt", HelpTexts.PROGRESS) { ProgressOverview(app) } }
                 }
             }
         }
@@ -157,11 +163,18 @@ internal fun TabColumn(content: @Composable () -> Unit) {
 
 /** A page below the tabs, with a back button. */
 @Composable
-internal fun SubPage(title: String, onBack: () -> Unit, scroll: Boolean = true, content: @Composable () -> Unit) {
+internal fun SubPage(
+    title: String,
+    onBack: () -> Unit,
+    scroll: Boolean = true,
+    help: String? = null,
+    content: @Composable () -> Unit,
+) {
     Column(Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             OutlinedButton(onClick = onBack) { Text("‹ Zurück") }
-            Text(title, style = MaterialTheme.typography.headlineMedium)
+            Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f, fill = false))
+            if (help != null) HelpButton(title, help)
         }
         Spacer(Modifier.height(16.dp))
         if (scroll) {
@@ -182,7 +195,7 @@ private fun GeneralTab(app: AppViewModel) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    Section("Sprachausgabe") {
+    Section("Sprachausgabe", HelpTexts.SPEECH) {
         Text(
             when (status) {
                 SpeakerStatus.INITIALIZING -> "Die Sprachausgabe startet …"
@@ -214,11 +227,11 @@ private fun GeneralTab(app: AppViewModel) {
         }
     }
 
-    Section("Zuhören und Bewerten („Was ist das?“)") {
+    Section("Zuhören und Bewerten („Was ist das?“)", HelpTexts.LISTENING) {
         ListeningSettings(app)
     }
 
-    Section("Runden pro Übung") {
+    Section("Runden pro Übung", HelpTexts.ROUNDS) {
         Text("Gilt für die Übungsspiele (nicht für Bildertafel und Bilder-Kino).", style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (n in listOf(4, 6, 8, 10)) {
@@ -231,7 +244,7 @@ private fun GeneralTab(app: AppViewModel) {
         }
     }
 
-    Section("Wortauswahl in den Übungen") {
+    Section("Wortauswahl in den Übungen", HelpTexts.PRACTICE) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -247,14 +260,14 @@ private fun GeneralTab(app: AppViewModel) {
         }
         Text(
             "Wörter, die zuletzt schwerfielen, kommen öfter dran – höchstens in jeder zweiten " +
-                "Runde, und nie gleich zu Beginn, damit ${du("dein", "Ihr")} Kind viele Erfolge erlebt. Wörter, die " +
+                "Runde, und nie gleich zu Beginn, damit dein Kind viele Erfolge erlebt. Wörter, die " +
                 "sicher sitzen, kommen seltener. Ausgeschaltet kommen alle Wörter gleich oft dran. " +
                 "Runden im Modus „Nur üben“ zählen dafür nicht.",
             style = MaterialTheme.typography.bodyMedium,
         )
     }
 
-    Section("Darstellung") {
+    Section("Darstellung", HelpTexts.DISPLAY) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -269,36 +282,17 @@ private fun GeneralTab(app: AppViewModel) {
                 "noch nichts anfangen können, kommen mit Bildern allein oft besser zurecht.",
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Anrede im Elternbereich", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-        for ((informal, label) in listOf(true to "Du", false to "Sie")) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = settings.informal == informal, onClick = { app.settings.setInformal(informal) }, role = Role.RadioButton),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = settings.informal == informal, onClick = null)
-                Text(label, Modifier.padding(start = 8.dp))
-            }
-        }
     }
 
     Section("Tipps") {
         Text(
-            du(
-                "• Den Elternbereich öffnest du, indem du das Zahnrad auf dem Startbildschirm " +
+            "• Den Elternbereich öffnest du, indem du das Zahnrad auf dem Startbildschirm " +
                     "3 Sekunden gedrückt hältst.\n" +
+                    "• Ein „?“ erklärt die Einstellungen daneben genauer.\n" +
                     "• Unter „Spiele“ legst du fest, welche Spiele auf dem Startbildschirm erscheinen " +
                     "und mit welchen Wörtern jedes Spiel spielt. Unter „Bilder & Wörter“ kannst du Bilder " +
                     "durch eigene Fotos ersetzen und neue Wörter (z. B. „Oma“, „Kita“) hinzufügen.\n" +
-                    "• Damit dein Kind die App nicht versehentlich verlässt, kannst du sie mit der ",
-                "• Den Elternbereich öffnen Sie, indem Sie das Zahnrad auf dem Startbildschirm " +
-                    "3 Sekunden gedrückt halten.\n" +
-                    "• Unter „Spiele“ legen Sie fest, welche Spiele auf dem Startbildschirm erscheinen " +
-                    "und mit welchen Wörtern jedes Spiel spielt. Unter „Bilder & Wörter“ können Sie Bilder " +
-                    "durch eigene Fotos ersetzen und neue Wörter (z. B. „Oma“, „Kita“) hinzufügen.\n" +
-                    "• Damit Ihr Kind die App nicht versehentlich verlässt, können Sie sie mit der ",
-            ) +
+                    "• Damit dein Kind die App nicht versehentlich verlässt, kannst du sie mit der " +
                 "Android-Funktion „App anheften“ (Einstellungen › Sicherheit) festhalten. Zum " +
                 "Fotografieren im Elternbereich das Anheften vorher lösen.\n" +
                 "• Spracherkennung, Fotos und Fortschritt bleiben auf dem Tablet. Nur YouTube-Videos " +
@@ -307,6 +301,14 @@ private fun GeneralTab(app: AppViewModel) {
     }
 
     Section("Über diese App") {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val version = remember {
+            runCatching {
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                "LogoApp ${info.versionName} (Build ${info.longVersionCode})"
+            }.getOrDefault("LogoApp")
+        }
+        Text(version, style = MaterialTheme.typography.titleMedium)
         Text(
             "Bilder: Twemoji, © Twitter, Inc. und weitere Mitwirkende, " +
                 "lizenziert unter CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
@@ -440,10 +442,13 @@ private fun ProgressOverview(app: AppViewModel) {
 }
 
 @Composable
-internal fun Section(title: String, content: @Composable () -> Unit) {
+internal fun Section(title: String, help: String? = null, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                if (help != null) HelpButton(title, help)
+            }
             content()
         }
     }

@@ -55,9 +55,9 @@ import de.logoapp.core.game.ChoiceKind
 import de.logoapp.core.game.GameModule
 import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.Item
+import de.logoapp.core.ui.HelpButton
 import de.logoapp.core.ui.LogoColors
 import de.logoapp.core.ui.R as UiR
-import de.logoapp.core.ui.du
 
 /** Which games appear on the start screen, in which order, and with which words. */
 @Composable
@@ -72,14 +72,15 @@ internal fun GamesTab(
     val pack by app.content.packs.collectAsStateWithLifecycle()
     val ordered = settings.arrange(GameRegistry.games) { it.id }
 
-    Text(
-        du(
-            "Lege fest, welche Spiele dein Kind auf dem Startbildschirm sieht (und in welcher Reihenfolge) ",
-            "Legen Sie fest, welche Spiele Ihr Kind auf dem Startbildschirm sieht (und in welcher Reihenfolge) ",
-        ) +
-            "und mit welchen Wörtern jedes Spiel spielt. Für jüngere Kinder eignen sich besonders " +
-            "„Bildertafel“ und „Bilder-Kino“: Sie stellen keine Aufgaben.",
-    )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(
+            "Lege fest, welche Spiele dein Kind auf dem Startbildschirm sieht (und in welcher Reihenfolge) " +
+                "und mit welchen Wörtern jedes Spiel spielt. Für jüngere Kinder eignen sich besonders " +
+                "„Bildertafel“ und „Bilder-Kino“: Sie stellen keine Aufgaben.",
+            modifier = Modifier.weight(1f),
+        )
+        HelpButton("Spiele", HelpTexts.GAMES)
+    }
     ordered.forEachIndexed { index, game ->
         val visible = game.id !in settings.hiddenGames
         val count = remember(pack, settings) {
@@ -162,7 +163,7 @@ internal fun WordListPage(
     val grid = rememberLazyGridState()
     val reorder = rememberGridReorder(grid, order, onDrop = ::save)
 
-    SubPage("$unit für „${game.title}“", onBack, scroll = false) {
+    SubPage("$unit für „${game.title}“", onBack, scroll = false, help = HelpTexts.WORD_LIST) {
         LazyVerticalGrid(
             state = grid,
             columns = GridCells.Adaptive(if (game.chooses == ChoiceKind.PAIRS) 260.dp else 150.dp),

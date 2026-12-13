@@ -49,7 +49,6 @@ import de.logoapp.core.model.Board
 import de.logoapp.core.model.ContentPack
 import de.logoapp.core.model.Item
 import de.logoapp.core.ui.LogoColors
-import de.logoapp.core.ui.du
 import de.logoapp.core.ui.R as UiR
 
 /** The boards of [game] („Bildertafel“): add, rename, reorder, delete; each opens [onEdit]. */
@@ -69,16 +68,11 @@ internal fun BoardsPage(app: AppViewModel, game: GameModule, onBack: () -> Unit,
         app.setBoards(list)
     }
 
-    SubPage("Bildertafeln", onBack) {
+    SubPage("Bildertafeln", onBack, help = HelpTexts.BOARDS) {
         Text(
-            du(
-                "Im Spiel „${game.title}“ wählt dein Kind zuerst eine Tafel und dann ein Bild darauf. " +
+            "Im Spiel „${game.title}“ wählt dein Kind zuerst eine Tafel und dann ein Bild darauf. " +
                     "Jede Tafel hat einen Namen (die App sagt ihn beim Öffnen), ein eigenes Bild und eigene Bilder " +
                     "in eigener Reihenfolge. Gibt es nur eine Tafel, öffnet sie sich gleich.",
-                "Im Spiel „${game.title}“ wählt Ihr Kind zuerst eine Tafel und dann ein Bild darauf. " +
-                    "Jede Tafel hat einen Namen (die App sagt ihn beim Öffnen), ein eigenes Bild und eigene Bilder " +
-                    "in eigener Reihenfolge. Gibt es nur eine Tafel, öffnet sie sich gleich.",
-            ),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
@@ -156,7 +150,7 @@ internal fun BoardEditor(app: AppViewModel, game: GameModule, boardId: String, o
     val grid = rememberLazyGridState()
     val reorder = rememberGridReorder(grid, order, onDrop = ::save)
 
-    SubPage("Bildertafel „${board.name}“", onBack, scroll = false) {
+    SubPage("Bildertafel „${board.name}“", onBack, scroll = false, help = HelpTexts.BOARD_EDITOR) {
         LazyVerticalGrid(
             state = grid,
             columns = GridCells.Adaptive(150.dp),

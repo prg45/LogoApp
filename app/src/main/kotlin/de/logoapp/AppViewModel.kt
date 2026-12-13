@@ -139,7 +139,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         sessionStartedAt = System.currentTimeMillis()
         val s = settings.settings.value
         val boards = if (game.usesBoards) playableBoards(game) else emptyList()
-        val session = GameSession(services, set, s.roundsPerGame, s.judging, practiceFor(game), boards)
+        val session = GameSession(services, set, s.roundsPerGame, s.judging, practiceFor(game), boards, s.phraseBook)
         _screen.value = Screen.Playing(game, session, owner)
         previous?.clear()
     }

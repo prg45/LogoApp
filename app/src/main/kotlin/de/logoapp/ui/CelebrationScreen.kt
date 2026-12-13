@@ -1,5 +1,7 @@
 package de.logoapp.ui
 
+import de.logoapp.core.game.Phrases
+import de.logoapp.core.game.say
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
@@ -32,13 +34,9 @@ fun CelebrationScreen(app: AppViewModel, result: SessionResult) {
     LaunchedEffect(result) {
         val stars = result.stars
         val total = ProgressStats.totalStars(app.progress.sessions.value)
-        app.speaker.say(
-            when (stars) {
-                0 -> "Schön, dass du mitgespielt hast! Beim nächsten Mal sammeln wir Sterne."
-                else -> "Super gemacht! Du hast $stars ${if (stars == 1) "Stern" else "Sterne"} gesammelt. " +
-                    "Jetzt hast du schon $total ${if (total == 1) "Stern" else "Sterne"}!"
-            },
-        )
+        val book = app.settings.settings.value.phraseBook
+        if (stars == 0) app.speaker.say(book, Phrases.END_NO_STARS)
+        else app.speaker.say(book, Phrases.END_STARS, Phrases.STARS to Phrases.stars(stars), Phrases.ALL_STARS to Phrases.stars(total))
     }
     Column(
         Modifier.fillMaxSize().padding(32.dp),
